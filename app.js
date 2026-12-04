@@ -78,7 +78,7 @@ const cardImg = (u, cls, alt) => `<img class="${cls}" src="${small(u)}" srcset="
 const SHOP_LINES = {
   darshan: { title: "Darshan", hi: "दर्शन", note: "Folk art back prints", price: "Rs. 1,100 each", photo: ["img/people/friend-suno-corridor", "5", "The Suno tee, worn leaning in a red corridor"] },
   [WORDS]: { title: "Chitti", hi: "கடிதம்", note: "Lines in Tamil", price: "Rs. 1,100 each" },
-  club: { title: "The Creator's Club", hi: "If you cannot find art, you must create it", note: "Black tee, printed back and front", price: "Rs. 1,100", photo: ["img/jodi/CC-cinema-back", "1", "The Creator's Club tee, worn in the aisle of an empty old cinema"], extra: ["img/jodi/CC-cinema-front", "1", "The Creator's Club tee, front, worn in an old cinema foyer", "product.html?print=creators-club"] },
+  club: { title: "The Creator's Club", hi: "If you cannot find art, you must create it", note: "Black tee, printed back and front", price: "Rs. 1,100", photo: ["img/jodi/CC-cinema-back", "2", "The Creator's Club tee, worn in a dim room of an old house, facing an open doorway"], extra: ["img/jodi/CC-cinema-front", "2", "The Creator's Club tee, front, worn in a beam of evening light in an old house", "product.html?print=creators-club"] },
   [CAPS]: { title: "Thoppi", hi: "தொப்பி", note: "Caps with the bear, embroidered", price: `Rs. ${CAP_PRICE} each`, photo: ["img/jodi/K3-prateeksha-kerala", "raw1", "A cap and the Prateeksha tee, worn on a garden path"] },
 };
 HIDDEN_LINES.forEach(k => delete SHOP_LINES[k]);
@@ -285,7 +285,7 @@ const WORN = {
   shikar: P + "me-shikar-stairs.webp?v=5",
   mukt: "img/jodi/M1-mukt-room.webp?v=1",
   haq: "img/jodi/K10-haq-mustard.webp?v=raw1",
-  "creators-club": "img/jodi/CC-cinema-back.webp?v=1",
+  "creators-club": "img/jodi/CC-cinema-back.webp?v=2",
   ...Object.fromEntries(["theethum", "aaruvathu", "achamillai", "paathukalaam"].map(id => [id, N + `worn-${id}-m.webp?v=11`])),
 };
 // the homepage "See it worn" list: only the new shoot
