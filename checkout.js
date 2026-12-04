@@ -64,10 +64,10 @@ if (coForm) {
     } else {
       const f = coForm;
       const text = [`Bear and Blood order ${id}`, "", coForm.items.value, "",
-        `Subtotal: ${rupees(s.subtotal)}`, s.discount ? `Bundle saving: ${rupees(s.discount)}` : "", s.codFee ? `Cash on delivery: ${rupees(s.codFee)}` : "",
+        `Subtotal: ${rupees(s.subtotal)}`, s.discount ? `Bundle saving: ${rupees(s.discount)}` : null, s.codFee ? `Cash on delivery: ${rupees(s.codFee)}` : null,
         `Total: ${rupees(s.total)}`, `Payment: ${f.payment.value}`, "",
-        f.name.value, f.phone.value, f.email.value, f.address1.value, f.address2.value, `${f.city.value}, ${f.state.value} ${f.pincode.value}`,
-        f.note.value ? `Note: ${f.note.value}` : ""].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
+        f.name.value, f.phone.value, f.email.value, f.address1.value, f.address2.value || null, `${f.city.value}, ${f.state.value} ${f.pincode.value}`,
+        f.note.value ? `Note: ${f.note.value}` : null].filter(l => l !== null).join("\n");
       const href = ORDER_WHATSAPP ? `https://wa.me/${ORDER_WHATSAPP}?text=${encodeURIComponent(text)}`
         : `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent("Order " + id)}&body=${encodeURIComponent(text)}`;
       send = `<p><b>One last step:</b> send us the order so we can confirm it.</p>
