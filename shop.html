@@ -2,14 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" type="image/png" href="img/replit/bear-logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="/img/icon-48.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shop · Bear and Blood</title>
-<meta name="description" content="Darshan folk art tees and Chitti word tees, Rs. 1,100 each. Thoppi caps with the bear embroidered. A3 posters Rs. 200">
+<meta name="description" content="Darshan folk art tees and the Creator's Club tee, Rs. 1,100 each. Thoppi caps with the bear embroidered. A3 posters Rs. 200">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=DM+Mono:wght@300;400;500&family=Hind:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=112">
+<link rel="stylesheet" href="styles.css?v=113">
 </head>
 <body class="yonder subpage made">
 
@@ -30,25 +33,29 @@
 
 
 
-<!-- Same collection blocks as the homepage: Replit section heads and cards; filter by collection or posters -->
-<main class="sh">
-  <section class="pg-hero three" aria-labelledby="pgTitle">
-    <img srcset="img/people/friend-shraddha-arch-s.webp?v=5 1000w, img/people/friend-shraddha-arch-m.webp?v=5 1400w, img/people/friend-shraddha-arch.webp?v=5 2400w" sizes="(max-width:640px) 50vw, 34vw" src="img/people/friend-shraddha-arch-m.webp?v=5" alt="The Shraddha tee, worn stretching in a sunlit arch">
-    <img srcset="img/jodi/J8-friend-mukt-pink-s.webp?v=9 1000w, img/jodi/J8-friend-mukt-pink-m.webp?v=9 1400w, img/jodi/J8-friend-mukt-pink.webp?v=9 2400w" sizes="(max-width:640px) 50vw, 34vw" src="img/jodi/J8-friend-mukt-pink-m.webp?v=9" alt="The Mukt tee, worn walking past a pink wall">
-    <img srcset="img/jodi/SH1-shubra-shikar-s.webp?v=raw1 1000w, img/jodi/SH1-shubra-shikar-m.webp?v=raw1 1400w, img/jodi/SH1-shubra-shikar.webp?v=raw1 2400w" sizes="(max-width:640px) 50vw, 34vw" src="img/jodi/SH1-shubra-shikar-m.webp?v=raw1" alt="The Shikar tee, worn loose">
-    <div class="pg-lock"><p>Darshan · Chitti · Thoppi</p><h1 id="pgTitle">Shop</h1></div>
+<!-- Shop: compact head with the tee prices, a sticky filter bar, then each collection as photo + products -->
+<main class="sh sh2">
+  <section class="sh2-head" aria-labelledby="pgTitle">
+    <div>
+      <h1 id="pgTitle">Shop</h1>
+      <p class="sh2-sub">Oversized tees in 220gsm cotton, screen printed in India. Free shipping across India.</p>
+    </div>
+    <ul class="sh2-offer" aria-label="Tee prices">
+      <li><span>One tee</span><b>Rs. 1,100</b></li>
+      <li><span>Any two</span><b>Rs. 1,900</b></li>
+      <li><span>Any three</span><b>Rs. 2,700</b></li>
+      <li><span>Four or more</span><b>Rs. 850 each</b></li>
+    </ul>
   </section>
-  <section class="sh-top">
-    <p class="rp-note">Oversized tees, 220gsm cotton, screen printed in India. Rs. 1,100 each · 2 for Rs. 1,900 · 3 for Rs. 2,700 · 4 or more Rs. 850 each</p>
+  <div class="sh2-bar">
     <div class="sh-filters" role="group" aria-label="Collections and posters">
       <button class="on" data-filter="all">All <sup data-count="all"></sup></button>
       <button data-filter="darshan">Darshan <sup data-count="darshan"></sup></button>
-      <button data-filter="words">Chitti <sup data-count="words"></sup></button>
       <button data-filter="club">Creator's Club <sup data-count="club"></sup></button>
       <button data-filter="caps">Thoppi <sup data-count="caps"></sup></button>
       <button data-filter="posters">Posters <sup data-count="posters"></sup></button>
     </div>
-  </section>
+  </div>
 
   <div id="shopGrid"></div>
 </main>
@@ -57,13 +64,13 @@
 <section class="signoff" aria-label="Bear and Blood">
   <img src="img/replit/bear-line.png" alt="" width="480" height="360" loading="lazy">
   <p aria-hidden="true">Bear and Blood</p>
-  <div class="signoff-meta"><span>Darshan // Chitti // Thoppi</span><span>Made in India</span></div>
+  <div class="signoff-meta"><span>Darshan // Thoppi</span><span>Made in India</span></div>
 </section>
 <footer class="bd-foot">
   <div class="bd-foot-cols">
-    <div><p>Shop</p><a href='/shop'>Everything</a><a href='/shop?c=darshan'>Darshan</a><a href='/shop?c=words'>Chitti</a><a href='/shop?c=caps'>Thoppi</a><a href='/shop?c=posters'>Posters</a></div>
-    <div><p>Info</p><a href='/about'>About</a><a href='/faq'>FAQ</a><a href="mailto:bearandblood@gmail.com">Contact</a><a href="https://instagram.com/bearandblood" target="_blank" rel="noopener noreferrer">Instagram</a></div>
-    <div><p>Write to us</p><a href="mailto:bearandblood@gmail.com">bearandblood@gmail.com</a><a href="https://instagram.com/bearandblood" target="_blank" rel="noopener noreferrer">@bearandblood</a></div>
+    <div><p>Shop</p><a href='/shop'>Everything</a><a href='/shop?c=darshan'>Darshan</a><a href='/shop?c=caps'>Thoppi</a><a href='/shop?c=posters'>Posters</a></div>
+    <div><p>Info</p><a href='/about'>About</a><a href='/faq'>FAQ</a><a href="https://instagram.com/bearandblood" target="_blank" rel="noopener noreferrer">Instagram</a></div>
+    <div><p>Write to us</p><a href="https://instagram.com/bearandblood" target="_blank" rel="noopener noreferrer">@bearandblood</a></div>
     <div><p>Join the list</p><form class="bd-signup"><input id="email" type="email" placeholder="Email" aria-label="Email" required><button type="submit">Join</button></form></div>
   </div>
   <div class="bd-foot-bar"><span>© 2026 Bear and Blood. All rights reserved.</span><span>Made in India.</span></div>
@@ -76,6 +83,6 @@
 </aside>
 <div class="toast mono" id="toast" role="status" hidden></div>
 
-<script src="app.js?v=126" defer></script>
+<script src="app.js?v=128" defer></script>
 </body>
 </html>

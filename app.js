@@ -64,6 +64,10 @@ PRINTS.forEach(p => {
   p.wall = p.noWall ? p.cut : N + "wall-" + p.id + ".webp?v=4";
   p.front = p.wall; p.flat = p.cut;
 });
+// collections switched off for now (Chitti, Dec 2026): their products drop out of every list and page.
+// Bring one back by removing its key here (and its filter button in shop.html, footer links, homepage row).
+const HIDDEN_LINES = [WORDS];
+for (let i = PRINTS.length - 1; i >= 0; i--) if (HIDDEN_LINES.includes(PRINTS[i].line)) PRINTS.splice(i, 1);
 const DARSHAN = PRINTS.filter(p => p.line === "darshan");   // only Darshan prints come as A3 posters
 const rupees = n => "₹" + n.toLocaleString("en-IN");
 // every cut-out and cap photo also comes as a small "-s" copy (replit-originals/web_images.py)
@@ -74,9 +78,10 @@ const cardImg = (u, cls, alt) => `<img class="${cls}" src="${small(u)}" srcset="
 const SHOP_LINES = {
   darshan: { title: "Darshan", hi: "दर्शन", note: "Folk art back prints", price: "Rs. 1,100 each", photo: ["img/people/friend-suno-corridor", "5", "The Suno tee, worn leaning in a red corridor"] },
   [WORDS]: { title: "Chitti", hi: "கடிதம்", note: "Lines in Tamil", price: "Rs. 1,100 each" },
-  club: { title: "The Creator's Club", hi: "If you cannot find art, you must create it", note: "Black tee, printed back and front", price: "Rs. 1,100", photo: ["img/jodi/CC-ochre-back", "1", "The Creator's Club tee, worn against an ochre wall"] },
+  club: { title: "The Creator's Club", hi: "If you cannot find art, you must create it", note: "Black tee, printed back and front", price: "Rs. 1,100", photo: ["img/jodi/CC-cinema-back", "1", "The Creator's Club tee, worn in the aisle of an empty old cinema"], extra: ["img/jodi/CC-cinema-front", "1", "The Creator's Club tee, front, worn in an old cinema foyer", "product.html?print=creators-club"] },
   [CAPS]: { title: "Thoppi", hi: "தொப்பி", note: "Caps with the bear, embroidered", price: `Rs. ${CAP_PRICE} each`, photo: ["img/jodi/K3-prateeksha-kerala", "raw1", "A cap and the Prateeksha tee, worn on a garden path"] },
 };
+HIDDEN_LINES.forEach(k => delete SHOP_LINES[k]);
 // A3 posters: the flat artwork, opening the product page with "A3 Poster only" picked
 function posterCard(p) {
   return `
@@ -100,16 +105,28 @@ function cardsHTML(k) {
       <div class="bd-grid">${group.map(dropCard).join("")}</div>` : "";
   }).join("");
 }
-// one block per collection (head + cards); the shop page filters them, the homepage shows them all
-// the shop page opens each collection with a campaign photo, like the homepage
-const linePhoto = (k, c) => c.photo ? `<a class="sh-photo" href="shop.html?c=${k}"><img srcset="${c.photo[0]}-s.webp?v=${c.photo[1]} 1000w, ${c.photo[0]}-m.webp?v=${c.photo[1]} 1400w, ${c.photo[0]}.webp?v=${c.photo[1]} 2400w" sizes="100vw" src="${c.photo[0]}-m.webp?v=${c.photo[1]}" alt="${c.photo[2]}" loading="lazy"><span class="jd-box">${c.title}</span></a>` : "";
+// one block per collection (head + cards); the shop page filters them, the homepage shows them all.
+// On the shop page each collection is a split: a tall campaign photo pinned on the left while its cards scroll
+// on the right (3 across for big collections, 2 across for small ones), so products show without long scrolling.
+const srcset = ph => `${ph[0]}-s.webp?v=${ph[1]} 1000w, ${ph[0]}-m.webp?v=${ph[1]} 1400w, ${ph[0]}.webp?v=${ph[1]} 2400w`;
+const linePhoto = (k, c) => c.photo ? `<a class="sh2-photo" href="shop.html?c=${k}"><img srcset="${srcset(c.photo)}" sizes="(max-width:860px) 100vw, 40vw" src="${c.photo[0]}-m.webp?v=${c.photo[1]}" alt="${c.photo[2]}" loading="lazy"><span class="jd-box">${c.title}</span></a>` : "";
+const lineExtra = c => c.extra ? `<figure class="sh2-extra"><a href="${c.extra[3]}"><img srcset="${srcset(c.extra)}" sizes="(max-width:860px) 50vw, 28vw" src="${c.extra[0]}-m.webp?v=${c.extra[1]}" alt="${c.extra[2]}" loading="lazy"></a></figure>` : "";
+const lineHead = (k, c, filter) => `<div class="rp-head"><div><h2>${c.title}</h2><p class="rp-sub">${c.hi}</p></div><div class="rp-meta"><span>${c.note}</span><span>${c.price}</span>${filter === "all" ? `<a href="shop.html?c=${k}">Shop ${c.title} →</a>` : ""}</div></div>`;
 function linesHTML(filter = "all", photos = false) {
-  return Object.entries(SHOP_LINES).filter(([k]) => filter === "all" || k === filter).map(([k, c]) => `
+  return Object.entries(SHOP_LINES).filter(([k]) => filter === "all" || k === filter).map(([k, c]) => {
+    if (!photos) return `
     <section class="bd-shop sh-line" aria-label="${c.title}">
-      ${photos ? linePhoto(k, c) : ""}
-      <div class="rp-head"><div><h2>${c.title}</h2><p class="rp-sub">${c.hi}</p></div><div class="rp-meta"><span>${c.note} · ${count(PRINTS.filter(p => p.line === k).length, k === CAPS ? "cap" : "print")}</span><span>${c.price}</span><a href="shop.html?c=${k}">Shop ${c.title} →</a></div></div>
+      ${lineHead(k, c, filter)}
       ${cardsHTML(k)}
-    </section>`).join("");
+    </section>`;
+    const n = PRINTS.filter(p => p.line === k).length + (c.extra ? 1 : 0);
+    const grid = cardsHTML(k).replace('class="bd-grid">', `class="bd-grid sh2-grid c${n >= 5 ? 3 : n === 4 ? 4 : 2}">`).replace(/<\/div>\s*$/, `${lineExtra(c)}</div>`);
+    return `
+    <section class="bd-shop sh-line sh2-line" aria-label="${c.title}">
+      ${linePhoto(k, c)}
+      <div class="sh2-body">${lineHead(k, c, filter)}${grid}</div>
+    </section>`;
+  }).join("");
 }
 function renderShop(filter = "all") {
   const el = document.getElementById("shopGrid");
@@ -268,7 +285,7 @@ const WORN = {
   shikar: P + "me-shikar-stairs.webp?v=5",
   mukt: "img/jodi/M1-mukt-room.webp?v=1",
   haq: "img/jodi/K10-haq-mustard.webp?v=raw1",
-  "creators-club": "img/jodi/CC-ochre-back.webp?v=1",
+  "creators-club": "img/jodi/CC-cinema-back.webp?v=1",
   ...Object.fromEntries(["theethum", "aaruvathu", "achamillai", "paathukalaam"].map(id => [id, N + `worn-${id}-m.webp?v=11`])),
 };
 // the homepage "See it worn" list: only the new shoot

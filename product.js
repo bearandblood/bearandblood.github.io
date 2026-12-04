@@ -60,7 +60,7 @@ const CAP_CARE = ["Hand wash cold", "Reshape and air dry", "Do not tumble dry", 
 // worn shots beyond the one in WORN (app.js)
 const EXTRA = {
   suno: ["img/jodi/S15-suno-corridor.webp?v=1"],
-  "creators-club": ["img/jodi/CC-ivana-front.webp?v=2"],
+  "creators-club": ["img/jodi/CC-cinema-front.webp?v=1"],
   asli: ["img/jodi/N1-asli-teal.webp?v=raw1", "img/jodi/N2-asli-courtyard.webp?v=raw1"],
 };
 const OPTS = { tee: { price: PRICE, label: "Tee" }, bundle: { price: PRICE + EDITION, label: "Tee + A3 poster" }, poster: { price: 200, label: "A3 poster" },
