@@ -57,11 +57,20 @@ PRINTS.filter(x => x.line === CAPS).forEach(({ colour: c }) => DETAIL["cap-" + c
   desc: "A washed cotton six-panel cap with the Bear and Blood bear embroidered in colour on the front. Unstructured, curved brim, adjustable strap at the back" });
 const CAP_FACTS = ["Washed cotton twill", "Unstructured six-panel, curved brim", "Bear embroidered in colour", "One size, adjustable strap", "Ships within 5–7 business days"];
 const CAP_CARE = ["Hand wash cold", "Reshape and air dry", "Do not tumble dry", "Do not iron over the embroidery"];
-// worn shots beyond the one in WORN (app.js)
-const EXTRA = {
-  suno: ["img/jodi/S15-suno-corridor.webp?v=1"],
-  "creators-club": ["img/jodi/CC-cinema-front.webp?v=2"],
-  asli: ["img/jodi/N1-asli-teal.webp?v=raw1", "img/jodi/N2-asli-courtyard.webp?v=raw1"],
+// THE GALLERY STANDARD (Dec 4): every tee opens on its back print, swipe to the front, then 1 or 2 worn stills.
+// Stills are full-size 2:3 photos (img/jodi, img/people) with -s/-m copies; a new tee gets its entry here.
+const J = "img/jodi/", PP = "img/people/";
+const STILLS = {
+  ahimsa:     [[J + "K5-ahimsa-arcade", "raw1"]],
+  suno:       [[PP + "friend-suno-corridor", "5"]],
+  haq:        [[J + "K10-haq-mustard", "raw1"]],
+  shraddha:   [[J + "K6-shraddha-spin", "raw1"], [PP + "friend-shraddha-arch", "5"]],
+  mukt:       [[J + "M1-mukt-room", "1"], [J + "F4-mukt-pink", "3"]],
+  shikar:     [[J + "SH1-shubra-shikar", "raw1"], [PP + "me-shikar-stairs", "5"]],
+  prateeksha: [[J + "K3-prateeksha-kerala", "raw1"]],
+  asli:       [[PP + "friend-asli-passage", "5"], [J + "N1-asli-teal", "raw1"]],
+  kismat:     [], // no portrait still yet (the window photo is landscape, and stills are portrait only), so back and front
+  "creators-club": [[J + "CC-cinema-back", "2"], [J + "CC-cinema-front", "2"]],
 };
 const OPTS = { tee: { price: PRICE, label: "Tee" }, bundle: { price: PRICE + EDITION, label: "Tee + A3 poster" }, poster: { price: 200, label: "A3 poster" },
                word: { price: WORD_PRICE, label: "Tee" }, cap: { price: CAP_PRICE, label: "Cap" } };
@@ -89,30 +98,30 @@ const SIZE_CHART = [["S", 21, 27.5, 9.5], ["M", 22, 28, 10], ["L", 23, 28.5, 10.
 
   document.title = `${p.name} · Bear and Blood`;
   document.getElementById("pdLabel").textContent = p.line === "darshan" ? d.label : `${SHOP_LINES[p.line].title} · ${d.label}`;
-  document.getElementById("pdHi").textContent = p.hi;
-  document.getElementById("pdTa").textContent = d.ta;
+  // the name in English, bold; the Hindi and Tamil words side by side underneath
+  document.getElementById("pdHi").textContent = p.name;
+  const ta = document.getElementById("pdTa");
+  ta.innerHTML = scripts(p);
+  ta.hidden = !ta.innerHTML;
   document.getElementById("pdDesc").textContent = d.desc;
 
-  // gallery: the tee cut-out back and front first, then it on a wall, worn, extra worn shots. No flat artwork:
-  // the site shows the tees, not the design files.
+  // gallery (the standard above): back print, front, then the stills, as one swipeable carousel.
   // A word tee sold in several colours redraws it for the colour picked.
   const words = p.line === WORDS;
   let colour = words && p.colours.includes(q.get("colour")) ? q.get("colour") : p.tee;
   let style = p.styles ? (p.styles.find(x => x[0] === q.get("style")) || p.styles[0])[0] : null;
+  const still = ([base, v, wide]) => ({ src: `${base}-m.webp?v=${v}`, wide,
+    srcset: wide ? "" : `${base}-s.webp?v=${v} 667w, ${base}-m.webp?v=${v} 933w, ${base}.webp?v=${v} 1600w`, alt: `The ${p.name} tee, worn` });
   const drawGallery = () => {
     const v = words ? p.look(colour, style) : p;
     const worn = colour === p.tee ? WORN[p.id] : WORN_COLOUR[p.id + "-" + colour];
-    // the worn campaign photo leads, like the homepage; the cut-outs follow
+    const stills = STILLS[p.id] ? STILLS[p.id].slice(0, 2).map(still) : worn && !cap ? [{ src: worn, alt: `The ${p.name} tee, worn` }] : [];
     const shots = [
-      worn && { src: worn, alt: `The ${p.name} tee, worn` },
-      { src: v.cut, alt: cap ? `The ${p.name}` : `The ${p.name} tee, back`, cut: true },
+      { src: v.cut, alt: cap ? `The ${p.name}` : `The ${p.name} tee, back print`, cut: true },
       { src: v.cutFront, alt: cap ? `The ${p.name}, close up` : `The ${p.name} tee, front`, cut: true },
-      p.line === "darshan" && p.tee === "black" && { src: "img/jodi/BEAR-embroidery-m.webp?v=2", alt: "The bear, embroidered in white thread on the chest" },
-      ...(EXTRA[p.id] || []).map(f => ({ src: f, alt: `The ${p.name} tee, worn` })),
-      !p.noWall && { src: p.wall, alt: `The ${p.name} tee on a wall` },
-    ].filter((s, i, all) => s && all.findIndex(o => o && o.src === s.src) === i);
-    document.getElementById("pdGallery").innerHTML = shots.map((s, i) =>
-      `<figure class="${s.art ? "art" : s.cut ? "cut" : ""}"><img src="${s.src}" alt="${s.alt}"${i ? ' loading="lazy"' : ""}><figcaption>${String(i + 1).padStart(2, "0")} / ${String(shots.length).padStart(2, "0")}</figcaption></figure>`).join("");
+      ...stills,
+    ].filter((s, i, all) => s && s.src && all.findIndex(o => o.src === s.src) === i);
+    carousel(document.getElementById("pdGallery"), shots);
   };
   drawGallery();
   const multi = words && p.colours.length > 1;
@@ -194,10 +203,57 @@ const SIZE_CHART = [["S", 21, 27.5, 9.5], ["M", 22, 28, 10], ["L", 23, 28.5, 10.
   document.getElementById("pdMore").innerHTML = more.map(x => `
     <a href="product.html?print=${x.id}" class="pd-more-card">
       <span class="pd-more-img"><img src="${small(x.cut)}" alt="The ${x.name} print" loading="lazy" decoding="async"></span>
-      <b class="rp-hi">${x.hi}</b><span class="rp-price">Rs. ${x.price.toLocaleString("en-IN")}</span>
+      <b class="rp-name">${x.name}</b><span class="rp-scripts">${scripts(x)}</span><span class="rp-price">Rs. ${x.price.toLocaleString("en-IN")}</span>
     </a>`).join("");
 
   document.querySelectorAll("[data-opt]").forEach(b => { b.classList.toggle("on", b.dataset.opt === opt); b.setAttribute("aria-checked", b.dataset.opt === opt); });
   refresh();
   revealOnScroll();
+
+  // phones: a slim add-to-cart bar at the bottom while the real button is off screen
+  const stick = document.createElement("div");
+  stick.className = "pd-stick"; stick.setAttribute("aria-hidden", "true");
+  stick.innerHTML = `<span class="pd-stick-name">${p.name}</span><button type="button" tabindex="-1"></button>`;
+  document.body.appendChild(stick);
+  const sb = stick.querySelector("button");
+  const sync = () => sb.textContent = add.textContent;
+  sync(); new MutationObserver(sync).observe(add, { childList: true, characterData: true, subtree: true });
+  sb.addEventListener("click", () => add.click());
+  new IntersectionObserver(([e]) => stick.classList.toggle("on", !e.isIntersecting), { rootMargin: "0px 0px -40px 0px" }).observe(add);
 })();
+
+// ---------- product carousel: native swipe (scroll-snap), small arrows + thumbnails on desktop, dots on phones ----------
+function carousel(el, shots) {
+  const n = shots.length, pad = i => String(i + 1).padStart(2, "0");
+  el.innerHTML = `
+    <div class="pc-frame">
+      <div class="pc-track" tabindex="0" aria-roledescription="carousel" aria-label="Photos, ${n}">
+        ${shots.map((s, i) => `<figure class="pc-slide${s.cut ? " cut" : ""}${s.wide ? " pc-wide" : ""}" aria-label="${pad(i)} of ${n}">
+          <img src="${s.src}"${s.srcset ? ` srcset="${s.srcset}" sizes="(max-width:860px) 100vw, 46vw"` : ""} alt="${s.alt}"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async" draggable="false"></figure>`).join("")}
+      </div>
+      ${n > 1 ? `<button class="pc-arrow prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="pc-arrow next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : ""}
+    </div>
+    ${n > 1 ? `<div class="pc-dots" aria-hidden="true">${shots.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>
+    <div class="pc-thumbs">${shots.map((s, i) => `<button type="button" class="pc-thumb${s.cut ? " cut" : ""}${i ? "" : " on"}" aria-label="Show photo ${i + 1}"><img src="${s.src}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}`;
+  const track = el.querySelector(".pc-track");
+  if (n < 2) return;
+  const go = i => track.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * track.clientWidth, behavior: "smooth" });
+  let cur = 0;
+  const mark = () => {
+    const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    if (i === cur && el.dataset.ready) return;
+    cur = i; el.dataset.ready = 1;
+    el.querySelectorAll(".pc-dots i").forEach((d, k) => d.classList.toggle("on", k === i));
+    el.querySelectorAll(".pc-thumb").forEach((d, k) => d.classList.toggle("on", k === i));
+    el.querySelector(".prev").disabled = i === 0;
+    el.querySelector(".next").disabled = i === n - 1;
+  };
+  track.addEventListener("scroll", () => requestAnimationFrame(mark), { passive: true });
+  el.querySelector(".prev").onclick = () => go(cur - 1);
+  el.querySelector(".next").onclick = () => go(cur + 1);
+  el.querySelectorAll(".pc-thumb").forEach((t, k) => t.onclick = () => go(k));
+  track.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); go(cur + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); } });
+  window.addEventListener("resize", () => track.scrollTo({ left: cur * track.clientWidth }), { passive: true });
+  mark();
+}

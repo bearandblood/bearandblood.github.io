@@ -10,24 +10,24 @@ const CAPS = "caps";       // Thoppi
 const PRICE = 1100, EDITION = 150, WORD_PRICE = 1100;   // Darshan tees at PRICE, Chitti tees at WORD_PRICE (the same for now)
 const CAP_PRICE = 700;
 const PRINTS = [
-  { id: "ahimsa",     name: "Ahimsa",     hi: "अहिंसा",   line: "darshan", tee: "white" },
-  { id: "suno",       name: "Suno",       hi: "सुनो",     line: "darshan", tee: "white" },
-  { id: "haq",        name: "Haq",        hi: "हक़",      line: "darshan", tee: "white" },
-  { id: "shraddha",   name: "Shraddha",   hi: "श्रद्धा",   line: "darshan", tee: "black" },
-  { id: "mukt",       name: "Mukt",       hi: "मुक्त",     line: "darshan", tee: "black" },
-  { id: "shikar",     name: "Shikar",     hi: "शिकार",    line: "darshan", tee: "black" },
-  { id: "prateeksha", name: "Prateeksha", hi: "प्रतीक्षा",  line: "darshan", tee: "white" },
-  { id: "asli",       name: "Asli",       hi: "असली",     line: "darshan", tee: "black" },
-  { id: "kismat",     name: "Kismat",     hi: "किस्मत",   line: "darshan", tee: "black", noWall: true },
+  { id: "ahimsa",     name: "Ahimsa",     hi: "अहिंसा",   line: "darshan", ta: "அஹிம்சை", tee: "white" },
+  { id: "suno",       name: "Suno",       hi: "सुनो",     line: "darshan", ta: "கேள்", tee: "white" },
+  { id: "haq",        name: "Haq",        hi: "हक़",      line: "darshan", ta: "உரிமை", tee: "white" },
+  { id: "shraddha",   name: "Shraddha",   hi: "श्रद्धा",   line: "darshan", ta: "பக்தி", tee: "black" },
+  { id: "mukt",       name: "Mukt",       hi: "मुक्त",     line: "darshan", ta: "விடுதலை", tee: "black" },
+  { id: "shikar",     name: "Shikar",     hi: "शिकार",    line: "darshan", ta: "வேட்டை", tee: "black" },
+  { id: "prateeksha", name: "Prateeksha", hi: "प्रतीक्षा",  line: "darshan", ta: "காத்திரு", tee: "white" },
+  { id: "asli",       name: "Asli",       hi: "असली",     line: "darshan", ta: "உண்மை", tee: "black" },
+  { id: "kismat",     name: "Kismat",     hi: "किस्मत",   line: "darshan", ta: "அதிர்ஷ்டம்", tee: "black", noWall: true },
   { id: "theethum",     name: "Theethum Nandrum", hi: "தீதும் நன்றும் பிறர்தர வாரா", lang: "Tamil", line: WORDS, tee: "white" },
   { id: "aaruvathu",    name: "Aaruvathu Sinam",  hi: "ஆறுவது சினம்",           lang: "Tamil", line: WORDS, tee: "black", colours: ["black", "white"] },
   { id: "achamillai",   name: "Achamillai",       hi: "அச்சமில்லை",             lang: "Tamil", line: WORDS, tee: "white" },
   { id: "paathukalaam", name: "Paathukalaam",     hi: "பாத்துக்கலாம்",           lang: "Tamil", line: WORDS, tee: "white" },
   { id: "creators-club", name: "Creator's Club", hi: "", line: "club", tee: "black", noWall: true },
-  { id: "cap-cream", name: "Bear Cap · Cream", hi: "தொப்பி", line: CAPS, colour: "cream" },
-  { id: "cap-khaki", name: "Bear Cap · Khaki", hi: "தொப்பி", line: CAPS, colour: "khaki" },
-  { id: "cap-black", name: "Bear Cap · Black", hi: "தொப்பி", line: CAPS, colour: "black" },
-  { id: "cap-navy",  name: "Bear Cap · Navy",  hi: "தொப்பி", line: CAPS, colour: "navy" },
+  { id: "cap-cream", name: "Bear Cap · Cream", hi: "टोपी", ta: "தொப்பி", line: CAPS, colour: "cream" },
+  { id: "cap-khaki", name: "Bear Cap · Khaki", hi: "टोपी", ta: "தொப்பி", line: CAPS, colour: "khaki" },
+  { id: "cap-black", name: "Bear Cap · Black", hi: "टोपी", ta: "தொப்பி", line: CAPS, colour: "black" },
+  { id: "cap-navy",  name: "Bear Cap · Navy",  hi: "टोपी", ta: "தொப்பி", line: CAPS, colour: "navy" },
 ];
 PRINTS.forEach(p => {
   if (p.line === CAPS) {   // from replit-originals/thoppi/caps.py: the cut-out cap, then the same cap on studio grey
@@ -89,10 +89,12 @@ function posterCard(p) {
     <a class="bd-img" href="product.html?print=${p.id}&opt=poster" aria-label="${p.name} A3 poster">
       <img class="front" src="${p.art}" alt="${p.name} A3 poster" loading="lazy">
     </a>
-    <div class="rp-row"><span class="rp-hi">${p.hi}</span></div>
-    <div class="rp-row"><span class="rp-en">${p.name} · A3 poster</span><span class="rp-price">Rs. 200</span></div>
+    <div class="rp-row"><span class="rp-name">${p.name} · A3 poster</span></div>
+    <div class="rp-row"><span class="rp-scripts">${scripts(p)}</span><span class="rp-price">Rs. 200</span></div>
   </article>`;
 }
+// the Hindi and Tamil words, side by side, under the English name
+const scripts = p => [p.hi, p.ta].filter(Boolean).map((w, i) => `<span lang="${i ? "ta" : p.lang === "Tamil" ? "ta" : "hi"}">${w}</span>`).join("");
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 // Chitti's languages, in the order they're shown, with each name in its own script
 const LANGS = [["Tamil", "தமிழ்"]];
@@ -303,8 +305,8 @@ function dropCard(p) {
       ${cardImg(p.cut, "front", p.line === CAPS ? p.name : p.name + " tee, back")}
       ${cardImg(p.cutFront, "back", p.styles ? `${p.name} tee, ${p.styles[1][1].toLowerCase()} style` : "")}
     </a>
-    <div class="rp-row"><span class="rp-hi">${p.hi}</span><button class="rp-plus" data-add="${p.id}" data-size="${p.line === CAPS ? "One size" : "M"}" aria-label="Add ${p.name} to bag">+</button></div>
-    <div class="rp-row"><span class="rp-en">${p.name}${p.styles ? ` <span class="rp-styles">· ${p.styles.length} styles</span>` : ""}</span><span class="rp-price">Rs. ${p.price.toLocaleString("en-IN")}</span></div>
+    <div class="rp-row"><span class="rp-name">${p.name}${p.styles ? ` <span class="rp-styles">· ${p.styles.length} styles</span>` : ""}</span><button class="rp-plus" data-add="${p.id}" data-size="${p.line === CAPS ? "One size" : "M"}" aria-label="Add ${p.name} to bag">+</button></div>
+    <div class="rp-row"><span class="rp-scripts">${scripts(p)}</span><span class="rp-price">Rs. ${p.price.toLocaleString("en-IN")}</span></div>
   </article>`;
 }
 function renderDrop() {
@@ -313,7 +315,7 @@ function renderDrop() {
   const look = document.getElementById("lookList");
   if (look) look.innerHTML = LOOK.map((id, i) => {
     const p = PRINTS.find(x => x.id === id);
-    return `<button class="bd-row${i === 0 ? " on" : ""}" role="listitem" data-worn="${id}"><img src="${small(p.cut)}" alt="" loading="lazy"><span><span class="rp-hi">${p.hi}</span><br><span class="rp-en">${p.name}</span> <span class="rp-price">Rs. ${p.price.toLocaleString("en-IN")}</span></span></button>`;
+    return `<button class="bd-row${i === 0 ? " on" : ""}" role="listitem" data-worn="${id}"><img src="${small(p.cut)}" alt="" loading="lazy"><span><span class="rp-name">${p.name}</span><br><span class="rp-scripts">${scripts(p)}</span> <span class="rp-price">Rs. ${p.price.toLocaleString("en-IN")}</span></span></button>`;
   }).join("");
 }
 
