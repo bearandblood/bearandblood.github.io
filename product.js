@@ -107,7 +107,7 @@ const SIZE_CHART = [["S", 21, 27.5, 9.5], ["M", 22, 28, 10], ["L", 23, 28.5, 10.
       worn && { src: worn, alt: `The ${p.name} tee, worn` },
       { src: v.cut, alt: cap ? `The ${p.name}` : `The ${p.name} tee, back`, cut: true },
       { src: v.cutFront, alt: cap ? `The ${p.name}, close up` : `The ${p.name} tee, front`, cut: true },
-      p.line === "darshan" && p.tee === "black" && { src: "img/jodi/BEAR-embroidery-m.webp?v=1", alt: "The bear, embroidered in white thread on the chest" },
+      p.line === "darshan" && p.tee === "black" && { src: "img/jodi/BEAR-embroidery-m.webp?v=2", alt: "The bear, embroidered in white thread on the chest" },
       ...(EXTRA[p.id] || []).map(f => ({ src: f, alt: `The ${p.name} tee, worn` })),
       !p.noWall && { src: p.wall, alt: `The ${p.name} tee on a wall` },
     ].filter((s, i, all) => s && all.findIndex(o => o && o.src === s.src) === i);
