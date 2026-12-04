@@ -1,0 +1,332 @@
+// The catalogue: Darshan (text-free folk-art back prints), Chitti, the word collection (famous lines from
+// Indian languages, back prints with a small bear on the front) and Thoppi (caps with the bear embroidered in
+// colour). Images live in img/nt/.
+// cut = the card's main cut-out, cutFront = the one shown on hover, tee = which shared front cut-out a Darshan tee
+// uses, wall = the tee hanging on a painted wall (hero, product gallery), art = the flat artwork.
+const R = "img/replit/";
+const N = "img/nt/";
+const WORDS = "words";     // the word collection's key; its display name lives in SHOP_LINES
+const CAPS = "caps";       // Thoppi
+const PRICE = 1100, EDITION = 150, WORD_PRICE = 1100;   // Darshan tees at PRICE, Chitti tees at WORD_PRICE (the same for now)
+const CAP_PRICE = 700;
+const PRINTS = [
+  { id: "ahimsa",     name: "Ahimsa",     hi: "अहिंसा",   line: "darshan", tee: "white" },
+  { id: "suno",       name: "Suno",       hi: "सुनो",     line: "darshan", tee: "white" },
+  { id: "haq",        name: "Haq",        hi: "हक़",      line: "darshan", tee: "white" },
+  { id: "shraddha",   name: "Shraddha",   hi: "श्रद्धा",   line: "darshan", tee: "black" },
+  { id: "mukt",       name: "Mukt",       hi: "मुक्त",     line: "darshan", tee: "black" },
+  { id: "shikar",     name: "Shikar",     hi: "शिकार",    line: "darshan", tee: "black" },
+  { id: "prateeksha", name: "Prateeksha", hi: "प्रतीक्षा",  line: "darshan", tee: "white" },
+  { id: "asli",       name: "Asli",       hi: "असली",     line: "darshan", tee: "black" },
+  { id: "kismat",     name: "Kismat",     hi: "किस्मत",   line: "darshan", tee: "black", noWall: true },
+  { id: "theethum",     name: "Theethum Nandrum", hi: "தீதும் நன்றும் பிறர்தர வாரா", lang: "Tamil", line: WORDS, tee: "white" },
+  { id: "aaruvathu",    name: "Aaruvathu Sinam",  hi: "ஆறுவது சினம்",           lang: "Tamil", line: WORDS, tee: "black", colours: ["black", "white"] },
+  { id: "achamillai",   name: "Achamillai",       hi: "அச்சமில்லை",             lang: "Tamil", line: WORDS, tee: "white" },
+  { id: "paathukalaam", name: "Paathukalaam",     hi: "பாத்துக்கலாம்",           lang: "Tamil", line: WORDS, tee: "white" },
+  { id: "creators-club", name: "Creator's Club", hi: "", line: "club", tee: "black", noWall: true },
+  { id: "cap-cream", name: "Bear Cap · Cream", hi: "தொப்பி", line: CAPS, colour: "cream" },
+  { id: "cap-khaki", name: "Bear Cap · Khaki", hi: "தொப்பி", line: CAPS, colour: "khaki" },
+  { id: "cap-black", name: "Bear Cap · Black", hi: "தொப்பி", line: CAPS, colour: "black" },
+  { id: "cap-navy",  name: "Bear Cap · Navy",  hi: "தொப்பி", line: CAPS, colour: "navy" },
+];
+PRINTS.forEach(p => {
+  if (p.line === CAPS) {   // from replit-originals/thoppi/caps.py: the cut-out cap, then the same cap on studio grey
+    p.price = CAP_PRICE;
+    p.cut = N + "cap-" + p.colour + ".webp?v=4";
+    p.cutFront = p.art = N + "cap-" + p.colour + "-flat.webp?v=4";
+    p.noWall = true; p.wall = p.front = p.flat = p.cut;
+    return;
+  }
+  if (p.line === WORDS) {   // cut-outs from replit-originals/chitti/word_cuts.py: the back print, then the plain front
+    // a tee sold in more than one colour: its first colour uses <id>, the others <id>-<colour>
+    p.price = WORD_PRICE;
+    p.colours = p.colours || [p.tee];
+    // a tee printed in more than one style (p.styles) takes its images from the style's own id
+    p.look = (c, st) => {
+      const k = p.styles ? (p.styles.find(x => x[0] === st) || p.styles[0])[2] : c === p.tee ? p.id : p.id + "-" + c;
+      return { cut: N + "cut-word-back-" + k + ".webp?v=8", cutFront: N + "cut-word-plain-" + c + ".webp?v=3", art: N + "art-" + k + ".webp?v=6" };
+    };
+    Object.assign(p, p.look(p.tee));
+    if (p.styles) p.cutFront = p.look(p.tee, p.styles[1][0]).cut;   // on the shop card, hovering shows the other style
+    p.noWall = true; p.wall = p.front = p.flat = p.cut;
+    return;
+  }
+  if (p.line === "club") {   // the Creator's Club tee: its own back and front shots (from the print mocks)
+    p.price = PRICE;
+    p.cut = N + "cc-back.webp?v=1"; p.cutFront = N + "cc-front.webp?v=1";
+    p.art = p.wall = p.front = p.flat = p.cut;
+    return;
+  }
+  p.price = PRICE;
+  p.cut = N + "cut-back-" + p.id + ".webp?v=6";            // ?v: cut-outs are rebuilt by replit-originals/text-free/compose.py
+  p.cutFront = N + "cut-front-" + p.tee + ".webp?v=7";
+  p.art = N + "art-" + p.id + ".webp?v=4";
+  p.wall = p.noWall ? p.cut : N + "wall-" + p.id + ".webp?v=4";
+  p.front = p.wall; p.flat = p.cut;
+});
+const DARSHAN = PRINTS.filter(p => p.line === "darshan");   // only Darshan prints come as A3 posters
+const rupees = n => "₹" + n.toLocaleString("en-IN");
+// every cut-out and cap photo also comes as a small "-s" copy (replit-originals/web_images.py)
+const small = u => u.replace(".webp", "-s.webp");
+const cardImg = (u, cls, alt) => `<img class="${cls}" src="${small(u)}" srcset="${small(u)} 460w, ${u} 900w" sizes="(max-width: 900px) 50vw, 25vw" alt="${alt}" loading="lazy" decoding="async">`;
+
+// shop page: the collection block, same section head and cards as the homepage grid
+const SHOP_LINES = {
+  darshan: { title: "Darshan", hi: "दर्शन", note: "Folk art back prints", price: "Rs. 1,100 each", photo: ["img/people/friend-suno-corridor", "5", "The Suno tee, worn leaning in a red corridor"] },
+  [WORDS]: { title: "Chitti", hi: "கடிதம்", note: "Lines in Tamil", price: "Rs. 1,100 each" },
+  club: { title: "The Creator's Club", hi: "If you cannot find art, you must create it", note: "Black tee, printed back and front", price: "Rs. 1,100", photo: ["img/jodi/CC-ochre-back", "1", "The Creator's Club tee, worn against an ochre wall"] },
+  [CAPS]: { title: "Thoppi", hi: "தொப்பி", note: "Caps with the bear, embroidered", price: `Rs. ${CAP_PRICE} each`, photo: ["img/jodi/K3-prateeksha-kerala", "raw1", "A cap and the Prateeksha tee, worn on a garden path"] },
+};
+// A3 posters: the flat artwork, opening the product page with "A3 Poster only" picked
+function posterCard(p) {
+  return `
+  <article class="bd-card bd-poster">
+    <a class="bd-img" href="product.html?print=${p.id}&opt=poster" aria-label="${p.name} A3 poster">
+      <img class="front" src="${p.art}" alt="${p.name} A3 poster" loading="lazy">
+    </a>
+    <div class="rp-row"><span class="rp-hi">${p.hi}</span></div>
+    <div class="rp-row"><span class="rp-en">${p.name} · A3 poster</span><span class="rp-price">Rs. 200</span></div>
+  </article>`;
+}
+const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+// Chitti's languages, in the order they're shown, with each name in its own script
+const LANGS = [["Tamil", "தமிழ்"]];
+function cardsHTML(k) {
+  const items = PRINTS.filter(p => p.line === k);
+  if (k !== WORDS) return `<div class="bd-grid">${items.map(dropCard).join("")}</div>`;
+  return LANGS.map(([lang, own]) => {
+    const group = items.filter(p => p.lang === lang);
+    return group.length ? `<h3 class="sh-lang"><span>${lang}</span><span class="rp-hi">${own}</span><span class="mono">${count(group.length, "print")}</span></h3>
+      <div class="bd-grid">${group.map(dropCard).join("")}</div>` : "";
+  }).join("");
+}
+// one block per collection (head + cards); the shop page filters them, the homepage shows them all
+// the shop page opens each collection with a campaign photo, like the homepage
+const linePhoto = (k, c) => c.photo ? `<a class="sh-photo" href="shop.html?c=${k}"><img srcset="${c.photo[0]}-s.webp?v=${c.photo[1]} 1000w, ${c.photo[0]}-m.webp?v=${c.photo[1]} 1400w, ${c.photo[0]}.webp?v=${c.photo[1]} 2400w" sizes="100vw" src="${c.photo[0]}-m.webp?v=${c.photo[1]}" alt="${c.photo[2]}" loading="lazy"><span class="jd-box">${c.title}</span></a>` : "";
+function linesHTML(filter = "all", photos = false) {
+  return Object.entries(SHOP_LINES).filter(([k]) => filter === "all" || k === filter).map(([k, c]) => `
+    <section class="bd-shop sh-line" aria-label="${c.title}">
+      ${photos ? linePhoto(k, c) : ""}
+      <div class="rp-head"><div><h2>${c.title}</h2><p class="rp-sub">${c.hi}</p></div><div class="rp-meta"><span>${c.note} · ${count(PRINTS.filter(p => p.line === k).length, k === CAPS ? "cap" : "print")}</span><span>${c.price}</span><a href="shop.html?c=${k}">Shop ${c.title} →</a></div></div>
+      ${cardsHTML(k)}
+    </section>`).join("");
+}
+function renderShop(filter = "all") {
+  const el = document.getElementById("shopGrid");
+  if (!el) return;
+  if (filter === "posters") {
+    el.innerHTML = `
+    <section class="bd-shop sh-line" aria-label="Posters">
+      <div class="rp-head"><div><h2>Posters</h2><p class="rp-sub">A3 · 200gsm art paper</p></div><div class="rp-meta"><span>${DARSHAN.length} prints</span><span>Rs. 200 each</span></div></div>
+      <div class="bd-grid">${DARSHAN.map(posterCard).join("")}</div>
+    </section>`;
+    countFilters();
+    return;
+  }
+  el.innerHTML = linesHTML(filter, true);
+  countFilters();
+}
+function countFilters() {
+  document.querySelectorAll("[data-count]").forEach(c => {
+    const k = c.dataset.count;
+    c.textContent = k === "all" ? PRINTS.length : k === "posters" ? DARSHAN.length : PRINTS.filter(p => p.line === k).length;
+  });
+}
+
+// ---------- bag: kept in localStorage so it follows you from page to page and into checkout ----------
+// Tee bundles (tees only; caps and posters keep their own prices):
+// 1 tee Rs. 1,100 · 2 tees Rs. 1,900 · 3 tees Rs. 2,700 · 4 or more Rs. 850 each
+const COD_FEE = 40;
+const teeBundle = n => n <= 0 ? 0 : n === 1 ? PRICE : n === 2 ? 1900 : n === 3 ? 2700 : 850 * n;
+const BUNDLE_NOTE = "2 tees Rs. 1,900 · 3 tees Rs. 2,700 · 4 or more Rs. 850 each";
+const cart = [];
+try { (JSON.parse(localStorage.getItem("bbCart") || "[]")).forEach(c => { const p = PRINTS.find(x => x.id === c.id); if (p) cart.push({ ...c, p }); }); } catch (e) {}
+const saveCart = () => localStorage.setItem("bbCart", JSON.stringify(cart.map(({ p, ...c }) => ({ ...c, id: p.id }))));
+// a line is a tee unless it is a cap or a poster on its own
+const isTee = c => c.p.line !== CAPS && c.opt !== "poster";
+function cartTotals(cod = false) {
+  const subtotal = cart.reduce((t, c) => t + c.price, 0);
+  const tees = cart.filter(isTee).length;
+  const discount = tees * PRICE - teeBundle(tees);
+  const codFee = cod && cart.length ? COD_FEE : 0;
+  return { subtotal, tees, discount, codFee, total: subtotal - discount + codFee };
+}
+const cartLineText = c => `${c.p.name}${c.what ? " · " + c.what : ""}${c.size && c.size !== "One size" ? " · " + c.size : ""}`;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 1800);
+}
+function nudge(tees) {
+  if (tees === 0) return "";
+  if (tees === 1) return "Add one more tee: 2 for Rs. 1,900";
+  if (tees === 2) return "Add one more tee: 3 for Rs. 2,700";
+  if (tees === 3) return "Add one more tee: Rs. 850 each from 4";
+  return "Bundle price applied: Rs. 850 a tee";
+}
+function drawCart() {
+  saveCart();
+  document.querySelectorAll("[data-cart]").forEach(n => (n.textContent = cart.length));
+  const ul = document.getElementById("cartItems");
+  if (!ul) return;
+  ul.innerHTML = cart.length
+    ? cart.map((c, i) => `<li><img src="${c.p.flat}" alt=""><span>${c.p.name}${c.what ? " · " + c.what : ""}<br><span class="mono">${c.size === "A3" ? "A3" : c.size === "One size" ? "One size" : "Size " + c.size}</span></span><span class="bag-right"><span class="mono">${rupees(c.price)}</span><button class="bag-x" data-remove="${i}" aria-label="Remove ${c.p.name}">Remove</button></span></li>`).join("")
+    : `<li style="display:block" class="mono">Your bag is empty</li>`;
+  const s = cartTotals();
+  const sum = document.getElementById("cartSummary");
+  if (sum) sum.innerHTML = cart.length ? `
+    <p class="bag-nudge">${nudge(s.tees)}</p>
+    <div class="bag-row"><span>Subtotal</span><span>${rupees(s.subtotal)}</span></div>
+    ${s.discount ? `<div class="bag-row save"><span>Bundle, ${s.tees} tees</span><span>− ${rupees(s.discount)}</span></div>` : ""}
+    <div class="bag-row total"><span>Total</span><span>${rupees(s.total)}</span></div>` : `<p class="bag-nudge">${BUNDLE_NOTE}</p>`;
+  const tot = document.getElementById("cartTotal");
+  if (tot) tot.textContent = rupees(s.total);
+  const go = document.getElementById("cartCheckout");
+  if (go) go.classList.toggle("off", !cart.length);
+  if (typeof drawCheckout === "function") drawCheckout();
+}
+
+document.addEventListener("click", e => {
+  const add = e.target.closest("[data-add]");
+  if (add) {
+    e.preventDefault();
+    const p = PRINTS.find(x => x.id === add.dataset.add);
+    cart.push({ p, size: add.dataset.size, price: p.price, opt: p.line === CAPS ? "cap" : "tee" });
+    drawCart();
+    toast(`${p.name}, size ${add.dataset.size}, added to bag`);
+    return;
+  }
+  const f = e.target.closest("[data-filter]");
+  if (f) {
+    document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("on", b === f));
+    renderShop(f.dataset.filter);
+    revealOnScroll();
+    return;
+  }
+  const rm = e.target.closest("[data-remove]");
+  if (rm) { cart.splice(+rm.dataset.remove, 1); drawCart(); return; }
+  if (e.target.closest("[data-open-cart]")) { e.preventDefault(); document.getElementById("drawer").hidden = false; }
+  if (e.target.closest("[data-close-cart]")) document.getElementById("drawer").hidden = true;
+  if (e.target.closest(".ph") && !e.target.closest("button")) e.preventDefault();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("drawer").hidden = true; });
+// no mailing-list service yet: the form opens an email to the studio address from the Replit site
+document.querySelectorAll(".bd-signup").forEach(f => f.addEventListener("submit", e => {
+  e.preventDefault();
+  const email = f.querySelector("input").value;
+  location.href = `mailto:bearandblood@gmail.com?subject=${encodeURIComponent("Add me to the list")}&body=${encodeURIComponent("Please add " + email + " to the Bear and Blood list.")}`;
+  toast("Opening your email app");
+  f.reset();
+}));
+
+// no scroll animations: the owner wants the page static. Kept as a no-op because product.js calls it.
+function revealOnScroll() {}
+
+// full-screen menu (the round button): all links on phones, where the header links are hidden
+(() => {
+  const menu = document.getElementById("ymenu"), btn = document.querySelector("[data-menu]");
+  if (!menu || !btn) return;
+  const set = open => {
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", open);
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    document.body.classList.toggle("menu-open", open);
+  };
+  btn.addEventListener("click", () => set(menu.hidden));
+  menu.addEventListener("click", e => { if (e.target.closest("a, button")) set(false); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { set(false); btn.focus(); } });
+})();
+
+// header: rides along for the first stretch, hides while scrolling down, reappears on any scroll up.
+// While the header is hidden the bear stays pinned on its own, a little smaller, and travels down the page.
+(() => {
+  const nav = document.querySelector(".ynav");
+  if (!nav) return;
+  const mark = document.querySelector(".bb-mark");
+  let lastY = scrollY, ticking = false;
+  const update = () => {
+    const y = scrollY, h = nav.offsetHeight;
+    if (y > lastY + 4 && y > h * 1.5) nav.classList.add("nav-hidden");
+    else if (y < lastY - 4 || y <= h) nav.classList.remove("nav-hidden");
+    nav.classList.toggle("nav-scrolled", y > 4);
+    if (mark) mark.classList.toggle("small", nav.classList.contains("nav-hidden"));
+    lastY = y; ticking = false;
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+})();
+
+// "See it worn": the prints that have a photo of someone wearing them.
+// Darshan: the Dec 2026 old-house shoot, three of us (img/people/). Chitti: the earlier Kolkata shoot (img/nt/).
+const P = "img/people/";
+const WORN = {
+  kismat: P + "me-kismat-window-bw.webp?v=1",
+  shraddha: "img/jodi/K6-shraddha-spin.webp?v=raw1",
+  ahimsa: "img/jodi/K5-ahimsa-arcade.webp?v=raw1",
+  prateeksha: "img/jodi/K3-prateeksha-kerala.webp?v=raw1",
+  asli: P + "friend-asli-passage.webp?v=5",
+  suno: P + "friend-suno-corridor.webp?v=5",
+  shikar: P + "me-shikar-stairs.webp?v=5",
+  mukt: "img/jodi/M1-mukt-room.webp?v=1",
+  haq: "img/jodi/K10-haq-mustard.webp?v=raw1",
+  "creators-club": "img/jodi/CC-ochre-back.webp?v=1",
+  ...Object.fromEntries(["theethum", "aaruvathu", "achamillai", "paathukalaam"].map(id => [id, N + `worn-${id}-m.webp?v=11`])),
+};
+// the homepage "See it worn" list: only the new shoot
+const LOOK = ["shraddha", "ahimsa", "mukt", "haq", "asli", "suno", "shikar", "prateeksha", "kismat"];
+// worn photos of a tee's other colours (shown on its product page when that colour is picked)
+const WORN_COLOUR = { "aaruvathu-white": N + "worn-aaruvathu-white-m.webp?v=11" };
+
+// ---------- homepage drop grid (Brain Dead layout, Better Gift Shop front/back swap) ----------
+
+// card text follows the Replit card: Hindi name bold + square "+", English in spaced caps, italic price
+function dropCard(p) {
+  return `
+  <article class="bd-card" data-line="${p.line}">
+    <a class="bd-img" href="product.html?print=${p.id}" aria-label="${p.name}">
+      ${cardImg(p.cut, "front", p.line === CAPS ? p.name : p.name + " tee, back")}
+      ${cardImg(p.cutFront, "back", p.styles ? `${p.name} tee, ${p.styles[1][1].toLowerCase()} style` : "")}
+    </a>
+    <div class="rp-row"><span class="rp-hi">${p.hi}</span><button class="rp-plus" data-add="${p.id}" data-size="${p.line === CAPS ? "One size" : "M"}" aria-label="Add ${p.name} to bag">+</button></div>
+    <div class="rp-row"><span class="rp-en">${p.name}${p.styles ? ` <span class="rp-styles">· ${p.styles.length} styles</span>` : ""}</span><span class="rp-price">Rs. ${p.price.toLocaleString("en-IN")}</span></div>
+  </article>`;
+}
+function renderDrop() {
+  const lines = document.getElementById("dropLines");
+  if (lines) lines.innerHTML = linesHTML();
+  const look = document.getElementById("lookList");
+  if (look) look.innerHTML = LOOK.map((id, i) => {
+    const p = PRINTS.find(x => x.id === id);
+    return `<button class="bd-row${i === 0 ? " on" : ""}" role="listitem" data-worn="${id}"><img src="${small(p.cut)}" alt="" loading="lazy"><span><span class="rp-hi">${p.hi}</span><br><span class="rp-en">${p.name}</span> <span class="rp-price">Rs. ${p.price.toLocaleString("en-IN")}</span></span></button>`;
+  }).join("");
+}
+
+let wornId = LOOK[0], showingWorn = true;   // starts on the first tee in the list
+function showWorn(id, worn) {
+  const img = document.getElementById("wornImg");
+  if (!img) return;
+  wornId = id; showingWorn = worn;
+  const p = PRINTS.find(x => x.id === id);
+  img.src = worn ? WORN[id] : p.cut;
+  img.alt = worn ? `The ${p.name} tee, worn` : `The ${p.name} tee`;
+  document.getElementById("wornTag").textContent = worn ? `${p.name} · worn · tap for the tee` : `${p.name} · the tee · tap to see it worn`;
+  document.querySelectorAll("[data-worn]").forEach(b => b.classList.toggle("on", b.dataset.worn === id));
+}
+document.addEventListener("click", e => {
+  const pick = e.target.closest("[data-worn]");
+  if (pick) { showWorn(pick.dataset.worn, true); return; }
+  if (e.target.closest("#wornStage")) showWorn(wornId, !showingWorn);
+});
+renderDrop();
+
+// shop.html?c=posters opens the posters view (homepage, lookbook and footer links use this)
+(() => {
+  const c = new URLSearchParams(location.search).get("c");
+  const start = SHOP_LINES[c] || c === "posters" ? c : "all";
+  document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("on", b.dataset.filter === start));
+  renderShop(start);
+})();
+drawCart();
+// after the grids are rendered; product.js calls it again for its own gallery and cards
+revealOnScroll();
+
+

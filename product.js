@@ -1,0 +1,203 @@
+// Product page, ported from the Replit /print/:slug page. Text, numbers, options and sizes are the Replit originals.
+// Reads ?print=<slug>; uses PRINTS, R and the cart helpers from app.js.
+const DETAIL = {
+  ahimsa:     { ta: "அஹிம்சை", label: "Darshan · 01",
+                desc: "A bear sitting still. Non-violence as a posture, not a position. This print started with the idea that strength can look exactly like nothing" },
+  suno:       { ta: "கேள்", label: "Darshan · 02",
+                desc: "A cobra on a rotary phone. The snake has been on the line a long time. This tee exists because some questions need a different kind of carrier" },
+  haq:        { ta: "உரிமை", label: "Darshan · 03",
+                desc: "A crow on a throne. Crows have always owned Indian public space: streets, wires, compound walls. They just never filed the paperwork. This tee is about that" },
+  shraddha:   { ta: "பக்தி", label: "Darshan · 04",
+                desc: "Two hands in namaste, bound at the wrist. The prayer continues. This image came from a specific feeling about devotion, the kind that persists even when constrained" },
+  mukt:       { ta: "விடுதலை", label: "Darshan · 05",
+                desc: "A palanquin with no one carrying it. Mukt means free. The image is a vehicle with no fixed route, which felt right for what we were trying to say" },
+  shikar:     { ta: "வேட்டை", label: "Darshan · 06",
+                desc: "The tiger on its back, paws up. This image shows up in old Indian print culture usually as the hunt: fierce, frontal. We kept the tension and flipped the angle. It's not surrender" },
+  prateeksha: { ta: "காத்திரு", label: "Darshan · 07",
+                desc: "A bull at a desk. Ceiling fan. Rubber stamp. Chai going cold. Government office energy, but with horns. Prateeksha means waiting. The image is self-explanatory" },
+  asli:       { ta: "உண்மை", label: "Darshan · 08",
+                desc: "A peacock standing still. This is what it looks like when it's not performing. No fan, no display. Asli means original, genuine, real" },
+  kismat:     { ta: "அதிர்ஷ்டம்", label: "Darshan · 09",
+                desc: "The street-corner fortune parrot. It steps out of its cage, picks one card from the spread and hands you your luck. A message from nowhere, delivered by a bird" },
+  // word collection: ta = how the line sounds, for anyone who can't read the script
+  theethum:     { ta: "Theethum nandrum pirar thara vaaraa · Tamil", label: "Tamil 01",
+                  desc: "Good and bad don't come from others. A line from the Purananuru, from the same old poem that says every town is home and everyone is kin. Still the shortest answer to blaming anyone" },
+  aaruvathu:    { ta: "Aaruvathu sinam · Tamil", label: "Tamil 02",
+                  desc: "Anger is the thing to cool. Two words from Avvaiyar's Aathichoodi, the verses Tamil children learn first. Sky blue laid over red: the cool over the hot" },
+  achamillai:   { ta: "Achamillai · Tamil", label: "Tamil 03",
+                  desc: "No fear. Bharathiyar's refrain, printed twice and slightly off register, the way it gets shouted" },
+  paathukalaam: { ta: "Paathukalaam · Tamil", label: "Tamil 04",
+                  desc: "We'll see. The most Tamil answer to anything: not yes, not no. Said with a shrug" },
+  anbu:         { ta: "Anbu udalukku aayul adhigam · Tamil", label: "Tamil 05",
+                  desc: "Love gives the body a longer life. Written by hand with a pointed pen, a heart for the dot over ன், and one loose ring drawn round the whole line" },
+  yaadhum:      { ta: "Yaadhum oore yaavarum kelir · Tamil", label: "Tamil 06",
+                  desc: "Every town is our town, everyone our kin. Kaniyan Poongundranar's line from the Purananuru, in signboard mustard and red with a dotted bus route stopping at small towns underneath. Comes in two styles: written by hand with a pointed pen, or bold signboard letters, worn in" },
+  aana:     { ta: "Aana koduthaalum aasha kodukkaruthu · Malayalam", label: "Malayalam 01",
+              desc: "Give away an elephant if you must, but never give false hope. A Malayalam saying about promises, written in two colours: the big words in indigo, the rest in vermilion" },
+  kilipoyi: { ta: "Kili poyi · Malayalam", label: "Malayalam 02",
+              desc: "The bird has flown: Malayalam for losing the plot. കിളി is written big, and a small parrot is just leaving the curl of its last letter" },
+  athokke:  { ta: "Athokke shariyaakum · Malayalam", label: "Malayalam 03",
+              desc: "It'll all work out. What every Malayali says about everything, usually before it does. A small sun coming up beside the first word" },
+  mulla:    { ta: "Muttathe mullaykku manamilla · Malayalam", label: "Malayalam 04",
+              desc: "The jasmine in your own yard has no scent. The Malayalam saying about never valuing what's close to home, with one jasmine flower opening from the last letter of മുല്ലയ്ക്ക്" },
+  dheere:   { ta: "Dheere dheere re mana · Hindi", label: "Hindi 01",
+              desc: "Slowly, slowly, O mind. Kabir's line on patience: the gardener waters a hundred pots, but the fruit comes in its season. A snail takes its time underneath" },
+  johoga:   { ta: "Jo hoga dekha jaayega · Hindi", label: "Hindi 02",
+              desc: "Whatever happens, we'll see. The Hindi shrug. The coin is already in the air" },
+  mujhsa:   { ta: "Mujhsa bura na koy · Hindi", label: "Hindi 03",
+              desc: "None worse than me. Kabir went looking for a bad person and found none, until he looked at himself. A hand mirror, held up" },
+  aabail:   { ta: "Aa bail mujhe maar · Hindi", label: "Hindi 04",
+              desc: "Come, bull, hit me: Hindi for asking for trouble. The red cape is already out" },
+};
+DETAIL["creators-club"] = { ta: "Printed back and front", label: "Black tee",
+  desc: "If you cannot find art, you must create it. Bright green type and two old artworks printed across the back, The Creator's Club in small white type on the chest" };
+// Thoppi: one cap in several colours, the same words for each
+PRINTS.filter(x => x.line === CAPS).forEach(({ colour: c }) => DETAIL["cap-" + c] = {
+  ta: `Bear cap · ${c}`, label: c[0].toUpperCase() + c.slice(1),
+  desc: "A washed cotton six-panel cap with the Bear and Blood bear embroidered in colour on the front. Unstructured, curved brim, adjustable strap at the back" });
+const CAP_FACTS = ["Washed cotton twill", "Unstructured six-panel, curved brim", "Bear embroidered in colour", "One size, adjustable strap", "Ships within 5–7 business days"];
+const CAP_CARE = ["Hand wash cold", "Reshape and air dry", "Do not tumble dry", "Do not iron over the embroidery"];
+// worn shots beyond the one in WORN (app.js)
+const EXTRA = {
+  suno: ["img/jodi/S15-suno-corridor.webp?v=1"],
+  "creators-club": ["img/jodi/CC-ivana-front.webp?v=2"],
+  asli: ["img/jodi/N1-asli-teal.webp?v=raw1", "img/jodi/N2-asli-courtyard.webp?v=raw1"],
+};
+const OPTS = { tee: { price: PRICE, label: "Tee" }, bundle: { price: PRICE + EDITION, label: "Tee + A3 poster" }, poster: { price: 200, label: "A3 poster" },
+               word: { price: WORD_PRICE, label: "Tee" }, cap: { price: CAP_PRICE, label: "Cap" } };
+const LINE_OPTS = { darshan: ["tee", "bundle", "poster"], [WORDS]: ["word"], [CAPS]: ["cap"], club: ["tee"] };
+const SIZE_CHART = [["S", 21, 27.5, 9.5], ["M", 22, 28, 10], ["L", 23, 28.5, 10.5], ["XL", 24, 29, 11], ["XXL", 25, 29.5, 11.5]];
+
+(() => {
+  const q = new URLSearchParams(location.search);
+  const slug = q.get("print") || "shikar";
+  const p = PRINTS.find(x => x.id === slug) || PRINTS.find(x => x.id === "shikar");
+  const d = DETAIL[p.id];
+  const choices = LINE_OPTS[p.line];
+  const cap = p.line === CAPS;
+  let opt = choices.includes(q.get("opt")) ? q.get("opt") : choices[0], size = cap ? "One size" : "M";
+
+  // word tees and caps are one thing each (no poster): the tee with its back print, or the cap
+  if (p.line !== "darshan") {
+    document.querySelector(".pd-opts").innerHTML = choices.map(k =>
+      `<button class="pd-opt" role="radio" aria-checked="false" data-opt="${k}"><span>${OPTS[k].label} <small>${cap ? "one size" : p.line === "club" ? "back and front" : "back print"}</small></span><i>Rs. ${OPTS[k].price.toLocaleString("en-IN")}</i></button>`).join("");
+  }
+  if (cap) {
+    document.querySelector(".pd-facts").innerHTML = CAP_FACTS.map(f => `<li>${f}</li>`).join("");
+    document.getElementById("careList").innerHTML = CAP_CARE.map(f => `<li>${f}</li>`).join("");
+  }
+
+  document.title = `${p.name} · Bear and Blood`;
+  document.getElementById("pdLabel").textContent = p.line === "darshan" ? d.label : `${SHOP_LINES[p.line].title} · ${d.label}`;
+  document.getElementById("pdHi").textContent = p.hi;
+  document.getElementById("pdTa").textContent = d.ta;
+  document.getElementById("pdDesc").textContent = d.desc;
+
+  // gallery: the tee cut-out back and front first, then it on a wall, worn, extra worn shots. No flat artwork:
+  // the site shows the tees, not the design files.
+  // A word tee sold in several colours redraws it for the colour picked.
+  const words = p.line === WORDS;
+  let colour = words && p.colours.includes(q.get("colour")) ? q.get("colour") : p.tee;
+  let style = p.styles ? (p.styles.find(x => x[0] === q.get("style")) || p.styles[0])[0] : null;
+  const drawGallery = () => {
+    const v = words ? p.look(colour, style) : p;
+    const worn = colour === p.tee ? WORN[p.id] : WORN_COLOUR[p.id + "-" + colour];
+    // the worn campaign photo leads, like the homepage; the cut-outs follow
+    const shots = [
+      worn && { src: worn, alt: `The ${p.name} tee, worn` },
+      { src: v.cut, alt: cap ? `The ${p.name}` : `The ${p.name} tee, back`, cut: true },
+      { src: v.cutFront, alt: cap ? `The ${p.name}, close up` : `The ${p.name} tee, front`, cut: true },
+      p.line === "darshan" && p.tee === "black" && { src: "img/jodi/BEAR-embroidery-m.webp?v=1", alt: "The bear, embroidered in white thread on the chest" },
+      ...(EXTRA[p.id] || []).map(f => ({ src: f, alt: `The ${p.name} tee, worn` })),
+      !p.noWall && { src: p.wall, alt: `The ${p.name} tee on a wall` },
+    ].filter((s, i, all) => s && all.findIndex(o => o && o.src === s.src) === i);
+    document.getElementById("pdGallery").innerHTML = shots.map((s, i) =>
+      `<figure class="${s.art ? "art" : s.cut ? "cut" : ""}"><img src="${s.src}" alt="${s.alt}"${i ? ' loading="lazy"' : ""}><figcaption>${String(i + 1).padStart(2, "0")} / ${String(shots.length).padStart(2, "0")}</figcaption></figure>`).join("");
+  };
+  drawGallery();
+  const multi = words && p.colours.length > 1;
+  if (p.styles) {
+    document.querySelector(".pd-panel .pd-sub").insertAdjacentHTML("beforebegin", `
+      <p class="rp-label pd-sub">Style</p>
+      <div class="pd-opts" role="radiogroup" aria-label="Style">${p.styles.map(([k, label]) =>
+        `<button class="pd-opt${k === style ? " on" : ""}" role="radio" aria-checked="${k === style}" data-style="${k}"><span>${label}</span></button>`).join("")}</div>`);
+  }
+  if (multi) {
+    document.querySelector(".pd-panel .pd-sub").insertAdjacentHTML("beforebegin", `
+      <p class="rp-label pd-sub">Tee colour</p>
+      <div class="pd-opts" role="radiogroup" aria-label="Tee colour">${p.colours.map(c =>
+        `<button class="pd-opt${c === colour ? " on" : ""}" role="radio" aria-checked="${c === colour}" data-colour="${c}"><span>${c[0].toUpperCase() + c.slice(1)}</span></button>`).join("")}</div>`);
+  }
+
+  const sizes = document.getElementById("pdSizes");
+  sizes.innerHTML = SIZE_CHART.map(([s]) => `<button role="radio" aria-checked="${s === size}" class="${s === size ? "on" : ""}" data-size-pick="${s}">${s}</button>`).join("");
+  const rows = () => document.getElementById("guideRows").innerHTML = SIZE_CHART.map(([s, c, b, sl]) =>
+    `<div class="pd-guide-row${s === size ? " on" : ""}"><span>${s}</span><span>${c}"</span><span>${b}"</span><span>${sl}"</span></div>`).join("");
+  rows();
+
+  const add = document.getElementById("pdAdd");
+  const refresh = () => {
+    add.textContent = `Add to cart · Rs. ${OPTS[opt].price.toLocaleString("en-IN")}`;
+    const noSize = opt === "poster" || cap;
+    sizes.parentElement.querySelector(".pd-size-head").style.display = noSize ? "none" : "";
+    sizes.style.display = noSize ? "none" : "";
+  };
+
+  document.addEventListener("click", e => {
+    const o = e.target.closest("[data-opt]");
+    if (o) {
+      opt = o.dataset.opt;
+      document.querySelectorAll("[data-opt]").forEach(b => { b.classList.toggle("on", b === o); b.setAttribute("aria-checked", b === o); });
+      refresh();
+    }
+    const c = e.target.closest("[data-colour]");
+    if (c) {
+      colour = c.dataset.colour;
+      document.querySelectorAll("[data-colour]").forEach(b => { b.classList.toggle("on", b === c); b.setAttribute("aria-checked", b === c); });
+      drawGallery();
+    }
+    const st = e.target.closest("[data-style]");
+    if (st) {
+      style = st.dataset.style;
+      document.querySelectorAll("[data-style]").forEach(b => { b.classList.toggle("on", b === st); b.setAttribute("aria-checked", b === st); });
+      drawGallery();
+    }
+    const s = e.target.closest("[data-size-pick]");
+    if (s) {
+      size = s.dataset.sizePick;
+      sizes.querySelectorAll("button").forEach(b => { b.classList.toggle("on", b === s); b.setAttribute("aria-checked", b === s); });
+      rows();
+    }
+    if (e.target.closest("#guideBtn")) {
+      const g = document.getElementById("pdGuide"); g.hidden = !g.hidden;
+      e.target.closest("#guideBtn").setAttribute("aria-expanded", !g.hidden);
+    }
+    if (e.target.closest("#careBtn")) {
+      const c = document.getElementById("careList"); c.hidden = !c.hidden;
+      e.target.closest("#careBtn").setAttribute("aria-expanded", !c.hidden);
+    }
+    if (e.target.closest("#pdAdd")) {
+      const what = words ? [multi && `${colour[0].toUpperCase() + colour.slice(1)} tee`, p.styles && p.styles.find(x => x[0] === style)[1] + " style"].filter(Boolean).join(", ") : cap ? "" : OPTS[opt].label;
+      cart.push({ p, size: opt === "poster" ? "A3" : cap ? "One size" : size, price: OPTS[opt].price, what, opt });
+      drawCart();
+      add.textContent = "Added to cart";
+      setTimeout(refresh, 1400);
+      toast(`${p.name}${what ? ", " + what : ""}${opt === "poster" || cap ? "" : ", size " + size}, added to bag`);
+    }
+  });
+
+  // more prints: four others from the same collection, artwork on cream, like Replit
+  const moreLine = p.line === "club" ? "darshan" : p.line;   // the club is one tee: suggest Darshan under it
+  const more = PRINTS.filter(x => x.line === moreLine && x.id !== p.id)
+    .sort((a, b) => (b.lang === p.lang) - (a.lang === p.lang)).slice(0, 4);   // a Chitti tee shows its own language first
+  document.getElementById("pdMoreLabel").textContent = `More from ${SHOP_LINES[moreLine].title}`;
+  document.getElementById("pdMore").innerHTML = more.map(x => `
+    <a href="product.html?print=${x.id}" class="pd-more-card">
+      <span class="pd-more-img"><img src="${small(x.cut)}" alt="The ${x.name} print" loading="lazy" decoding="async"></span>
+      <b class="rp-hi">${x.hi}</b><span class="rp-price">Rs. ${x.price.toLocaleString("en-IN")}</span>
+    </a>`).join("");
+
+  document.querySelectorAll("[data-opt]").forEach(b => { b.classList.toggle("on", b.dataset.opt === opt); b.setAttribute("aria-checked", b.dataset.opt === opt); });
+  refresh();
+  revealOnScroll();
+})();

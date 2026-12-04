@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="img/replit/bear-logo.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Print · Bear and Blood</title>
+<meta name="description" content="Screen-printed tee from Bear and Blood">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=DM+Mono:wght@300;400;500&family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=112">
+</head>
+<body class="yonder subpage made">
+
+<header class="ynav">
+  <nav class="ylinks" aria-label="Main">
+    <a href='/'>Home</a>
+    <a href='/shop'>Shop</a>
+  </nav>
+  <span aria-hidden="true"></span>
+  <div class="yright">
+    <button class="ybag" data-open-cart>Bag<sup data-cart>0</sup></button>
+  </div>
+</header>
+
+<!-- Brain Dead-style mark: the bear's own ink lines, pinned top-centre on every page; difference blend keeps it readable on any colour -->
+<a aria-label='Bear and Blood home' class='bb-mark' href='/'><img src="img/replit/bear-line.png" alt="" width="480" height="360"></a>
+<div class="jd-ann" aria-label="Announcements"><span aria-hidden="true">‹</span><div class="jd-ann-msgs"><p>Free shipping across India</p><p>Cash on delivery available</p><p>Any 2 tees Rs. 1,900 · 3 for Rs. 2,700</p></div><span aria-hidden="true">›</span></div>
+
+
+
+<!-- Replit /print content; Brain Dead layout: every photo of the tee stacked on the left, buying panel stays in view on the right -->
+<main class="pd" id="pd">
+  <section class="pd-top">
+    <div class="pd-gallery" id="pdGallery" aria-label="Photos"></div>
+    <div class="pd-panel">
+      <p class="rp-label" id="pdLabel"></p>
+      <h1 class="pd-hi" id="pdHi"></h1>
+      <p class="pd-ta" id="pdTa"></p>
+      <p class="pd-desc" id="pdDesc"></p>
+
+      <p class="rp-label pd-sub">Choose</p>
+      <div class="pd-opts" role="radiogroup" aria-label="Choose">
+        <button class="pd-opt on" role="radio" aria-checked="true" data-opt="tee"><span>Tee only</span><i>Rs. 1,100</i></button>
+        <button class="pd-opt" role="radio" aria-checked="false" data-opt="bundle"><span>Tee + A3 Poster <small>+Rs. 150</small></span><i>Rs. 1,250</i></button>
+        <button class="pd-opt" role="radio" aria-checked="false" data-opt="poster"><span>A3 Poster only</span><i>Rs. 200</i></button>
+      </div>
+
+      <div class="pd-size-head"><p class="rp-label">Size</p><button class="pd-guide-btn" id="guideBtn" aria-expanded="false">Size guide ⌄</button></div>
+      <div class="pd-sizes" id="pdSizes" role="radiogroup" aria-label="Size"></div>
+      <div class="pd-guide" id="pdGuide" hidden>
+        <div class="pd-guide-row head"><span>Size</span><span>Chest</span><span>Body len</span><span>Sleeve</span></div>
+        <div id="guideRows"></div>
+        <p class="pd-guide-note">Half-chest measurements in inches (lying flat). Oversized fit - if between sizes, go up. Tolerance ±0.5"</p>
+      </div>
+
+      <button class="pd-add" id="pdAdd">Add to cart · Rs. 1,100</button>
+      <p class="pd-bundle">Any 2 tees Rs. 1,900 · 3 tees Rs. 2,700 · 4 or more Rs. 850 each</p>
+
+      <ul class="pd-facts">
+        <li>220gsm combed cotton</li>
+        <li>Oversized fit, dropped shoulders</li>
+        <li>Screen printed in India</li>
+        <li>Pre-shrunk, washes without fade</li>
+        <li>Ships within 5–7 business days</li>
+      </ul>
+      <div class="pd-care">
+        <button id="careBtn" aria-expanded="false">Care instructions <span>⌄</span></button>
+        <ul id="careList" hidden>
+          <li>Machine wash cold, inside out</li>
+          <li>Do not tumble dry - lay flat or line dry</li>
+          <li>First few washes: separate from other clothes</li>
+          <li>Do not iron directly over the print</li>
+          <li>Water-based screen print - colour holds well with cold washes</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="pd-more">
+    <p class="rp-label" id="pdMoreLabel">More from Darshan</p>
+    <div class="pd-more-grid" id="pdMore"></div>
+  </section>
+</main>
+
+<!-- sign-off: the Replit site's giant closing wordmark, with the line-art bear -->
+<section class="signoff" aria-label="Bear and Blood">
+  <img src="img/replit/bear-line.png" alt="" width="480" height="360" loading="lazy">
+  <p aria-hidden="true">Bear and Blood</p>
+  <div class="signoff-meta"><span>Darshan // Chitti // Thoppi</span><span>Made in India</span></div>
+</section>
+<footer class="bd-foot">
+  <div class="bd-foot-cols">
+    <div><p>Shop</p><a href='/shop'>Everything</a><a href='/shop?c=darshan'>Darshan</a><a href='/shop?c=words'>Chitti</a><a href='/shop?c=caps'>Thoppi</a><a href='/shop?c=posters'>Posters</a></div>
+    <div><p>Info</p><a href='/about'>About</a><a href='/faq'>FAQ</a><a href="mailto:bearandblood@gmail.com">Contact</a><a href="https://instagram.com/bearandblood" target="_blank" rel="noopener noreferrer">Instagram</a></div>
+    <div><p>Write to us</p><a href="mailto:bearandblood@gmail.com">bearandblood@gmail.com</a><a href="https://instagram.com/bearandblood" target="_blank" rel="noopener noreferrer">@bearandblood</a></div>
+    <div><p>Join the list</p><form class="bd-signup"><input id="email" type="email" placeholder="Email" aria-label="Email" required><button type="submit">Join</button></form></div>
+  </div>
+  <div class="bd-foot-bar"><span>© 2026 Bear and Blood. All rights reserved.</span><span>Made in India.</span></div>
+</footer>
+
+<aside class="drawer" id="drawer" aria-label="Bag" hidden>
+  <header><h2>Bag</h2><button class="pill" data-close-cart>Close</button></header>
+  <ul id="cartItems"></ul>
+  <footer class="bag-foot"><div id="cartSummary"></div><a class="bag-go" id="cartCheckout" href="/checkout">Checkout · <span id="cartTotal">₹0</span></a></footer>
+</aside>
+<div class="toast mono" id="toast" role="status" hidden></div>
+
+<script src="app.js?v=126" defer></script>
+<script src="product.js?v=104" defer></script>
+</body>
+</html>

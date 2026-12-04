@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="img/replit/bear-logo.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Checkout · Bear and Blood</title>
+<meta name="description" content="Checkout. Free shipping across India, cash on delivery available."><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=DM+Mono:wght@300;400;500&family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=112">
+</head>
+<body class="yonder subpage made">
+
+<header class="ynav">
+  <nav class="ylinks" aria-label="Main">
+    <a href='/'>Home</a>
+    <a href='/shop'>Shop</a>
+  </nav>
+  <span aria-hidden="true"></span>
+  <div class="yright">
+    <button class="ybag" data-open-cart>Bag<sup data-cart>0</sup></button>
+  </div>
+</header>
+
+<!-- Brain Dead-style mark: the bear's own ink lines, pinned top-centre on every page; difference blend keeps it readable on any colour -->
+<a aria-label='Bear and Blood home' class='bb-mark' href='/'><img src="img/replit/bear-line.png" alt="" width="480" height="360"></a>
+<div class="jd-ann" aria-label="Announcements"><span aria-hidden="true">‹</span><div class="jd-ann-msgs"><p>Free shipping across India</p><p>Cash on delivery available</p><p>Any 2 tees Rs. 1,900 · 3 for Rs. 2,700</p></div><span aria-hidden="true">›</span></div>
+
+
+
+<!-- Ported from the Replit /faq page: same sections, questions and answers -->
+<main class="co">
+  <section class="co-in">
+    <div class="co-form-wrap" id="coFormWrap">
+      <p class="co-kicker">Checkout</p>
+      <h1 class="co-title">Your order</h1>
+      <form class="co-form" id="coForm" name="order" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/checkout">
+        <input type="hidden" name="form-name" value="order">
+        <p hidden><label>Leave this empty <input name="bot-field"></label></p>
+        <input type="hidden" name="order_id">
+        <input type="hidden" name="items">
+        <input type="hidden" name="subtotal">
+        <input type="hidden" name="bundle_discount">
+        <input type="hidden" name="cod_fee">
+        <input type="hidden" name="total">
+
+        <fieldset>
+          <legend>Contact</legend>
+          <label class="co-f"><span>Full name</span><input name="name" autocomplete="name" required></label>
+          <div class="co-2">
+            <label class="co-f"><span>Phone (WhatsApp)</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9+ ]{10,15}" required></label>
+            <label class="co-f"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Delivery address</legend>
+          <label class="co-f"><span>House, street</span><input name="address1" autocomplete="address-line1" required></label>
+          <label class="co-f"><span>Area, landmark (optional)</span><input name="address2" autocomplete="address-line2"></label>
+          <div class="co-3">
+            <label class="co-f"><span>City</span><input name="city" autocomplete="address-level2" required></label>
+            <label class="co-f"><span>State</span><input name="state" autocomplete="address-level1" required></label>
+            <label class="co-f"><span>PIN code</span><input name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" required></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Payment</legend>
+          <label class="co-pay"><input type="radio" name="payment" value="UPI" checked><span><b>Pay now by UPI</b><i id="coUpiNote">GPay, PhonePe, Paytm or any UPI app</i></span><em>Free</em></label>
+          <label class="co-pay"><input type="radio" name="payment" value="Cash on delivery"><span><b>Cash on delivery</b><i>Pay in cash when it arrives</i></span><em>+ Rs. 40</em></label>
+        </fieldset>
+
+        <label class="co-f"><span>Note (optional)</span><textarea name="note" rows="2"></textarea></label>
+        <button class="co-place" id="coPlace" type="submit">Place order</button>
+        <p class="co-small">Free shipping across India. Orders ship within 5 to 7 business days. Questions: <a href="mailto:bearandblood@gmail.com">bearandblood@gmail.com</a></p>
+      </form>
+    </div>
+
+    <aside class="co-sum" aria-label="Order summary">
+      <p class="co-kicker">Summary</p>
+      <ul id="coItems"></ul>
+      <div id="coTotals"></div>
+      <p class="co-bundle">Tee bundles: 2 for Rs. 1,900 · 3 for Rs. 2,700 · 4 or more Rs. 850 each</p>
+    </aside>
+  </section>
+
+  <section class="co-done" id="coDone" hidden>
+    <p class="co-kicker">Order placed</p>
+    <h1 class="co-title">Thank you</h1>
+    <p class="co-done-id">Order <b id="doneId"></b></p>
+    <div id="donePay"></div>
+    <p class="co-small">We'll confirm on WhatsApp and email. Keep your order number for any questions.</p>
+    <a class="jd-btn line dark" href="/shop">Keep shopping</a>
+  </section>
+</main>
+
+
+<!-- sign-off: the Replit site's giant closing wordmark, with the line-art bear -->
+<section class="signoff" aria-label="Bear and Blood">
+  <img src="img/replit/bear-line.png" alt="" width="480" height="360" loading="lazy">
+  <p aria-hidden="true">Bear and Blood</p>
+  <div class="signoff-meta"><span>Darshan // Chitti // Thoppi</span><span>Made in India</span></div>
+</section>
+<footer class="bd-foot">
+  <div class="bd-foot-cols">
+    <div><p>Shop</p><a href='/shop'>Everything</a><a href='/shop?c=darshan'>Darshan</a><a href='/shop?c=words'>Chitti</a><a href='/shop?c=caps'>Thoppi</a><a href='/shop?c=posters'>Posters</a></div>
+    <div><p>Info</p><a href='/about'>About</a><a href='/faq'>FAQ</a><a href="mailto:bearandblood@gmail.com">Contact</a><a href="https://instagram.com/bearandblood" target="_blank" rel="noopener noreferrer">Instagram</a></div>
+    <div><p>Write to us</p><a href="mailto:bearandblood@gmail.com">bearandblood@gmail.com</a><a href="https://instagram.com/bearandblood" target="_blank" rel="noopener noreferrer">@bearandblood</a></div>
+    <div><p>Join the list</p><form class="bd-signup"><input id="email" type="email" placeholder="Email" aria-label="Email" required><button type="submit">Join</button></form></div>
+  </div>
+  <div class="bd-foot-bar"><span>© 2026 Bear and Blood. All rights reserved.</span><span>Made in India.</span></div>
+</footer>
+
+<aside class="drawer" id="drawer" aria-label="Bag" hidden>
+  <header><h2>Bag</h2><button class="pill" data-close-cart>Close</button></header>
+  <ul id="cartItems"></ul>
+  <footer class="bag-foot"><div id="cartSummary"></div><a class="bag-go" id="cartCheckout" href="/checkout">Checkout · <span id="cartTotal">₹0</span></a></footer>
+</aside>
+<div class="toast mono" id="toast" role="status" hidden></div>
+
+<script src="app.js?v=126" defer></script>
+<script src="checkout.js?v=2" defer></script>
+</body>
+</html>
