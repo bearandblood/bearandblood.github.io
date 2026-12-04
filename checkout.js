@@ -1,12 +1,13 @@
-// Checkout: the bag from app.js (localStorage) + a Netlify Forms order.
-// Orders arrive in Netlify → Forms → "order" (and by email once notifications are on).
-// Payment: UPI (pay-now link with the exact amount) or cash on delivery (+ Rs. 40).
+// Checkout: the bag from app.js (localStorage).
+// Payment: "Pay now" through Razorpay Checkout (UPI, cards, netbanking) or cash on delivery (+ Rs. 40).
+// There is no server, so Razorpay is opened with the public Key ID only (never the secret). Each payment carries
+// the order number, items and address in its notes: find paid orders in the Razorpay dashboard → Payments.
+// Cash-on-delivery orders are sent to us by WhatsApp (if ORDER_WHATSAPP is set) or email.
+// On a netlify.app host every order is also saved to Netlify Forms ("order").
 
-// Paste the brand's UPI ID here (e.g. "bearandblood@okaxis"). Empty = we send a UPI request on WhatsApp instead.
-const UPI_ID = "";
-const UPI_NAME = "Bear and Blood";
-// Off Netlify (GitHub Pages) there is no form backend: the order is sent by WhatsApp to this number
-// (country code + number, digits only, e.g. "919876543210"), or by email when it's empty.
+const RAZORPAY_KEY = "rzp_live_Y9F6CGkBnK7fxm";
+const SHOP_NAME = "Bear and Blood";
+// country code + number, digits only, e.g. "919876543210". Empty = cash-on-delivery orders go by email.
 const ORDER_WHATSAPP = "";
 const ORDER_EMAIL = "bearandblood@gmail.com";
 const ON_NETLIFY = /netlify\.app$/.test(location.hostname);
@@ -32,66 +33,110 @@ function drawCheckout() {
     <div class="bag-row"><span>Shipping</span><span>Free</span></div>
     ${s.codFee ? `<div class="bag-row"><span>Cash on delivery</span><span>${rupees(s.codFee)}</span></div>` : ""}
     <div class="bag-row total"><span>Total</span><span>${rupees(s.total)}</span></div>`;
-  document.getElementById("coPlace").textContent = `Place order · ${rupees(s.total)}`;
+  document.getElementById("coPlace").textContent = `${isCod() ? "Place order" : "Pay now"} · ${rupees(s.total)}`;
+}
+
+// load Razorpay's checkout script only when someone pays
+let rzpLoading;
+const loadRazorpay = () => rzpLoading || (rzpLoading = new Promise((ok, fail) => {
+  if (window.Razorpay) return ok();
+  const s = document.createElement("script");
+  s.src = "https://checkout.razorpay.com/v1/checkout.js";
+  s.onload = ok; s.onerror = () => { rzpLoading = null; fail(new Error("razorpay")); };
+  document.head.appendChild(s);
+}));
+
+function orderText(id, s) {
+  const f = coForm;
+  return [`${SHOP_NAME} order ${id}`, "", f.items.value, "",
+    `Subtotal: ${rupees(s.subtotal)}`, s.discount ? `Bundle saving: ${rupees(s.discount)}` : null, s.codFee ? `Cash on delivery: ${rupees(s.codFee)}` : null,
+    `Total: ${rupees(s.total)}`, `Payment: ${f.payment.value}`, "",
+    f.name.value, f.phone.value, f.email.value, f.address1.value, f.address2.value || null, `${f.city.value}, ${f.state.value} ${f.pincode.value}`,
+    f.note.value ? `Note: ${f.note.value}` : null].filter(l => l !== null).join("\n");
+}
+const addressLine = f => [f.address1.value, f.address2.value, f.city.value, f.state.value, f.pincode.value].filter(Boolean).join(", ");
+
+async function saveToNetlify() {
+  if (!ON_NETLIFY) return true;
+  try {
+    const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(coForm)).toString() });
+    return r.ok;
+  } catch (e) { return false; }
+}
+
+function showDone(id, s, paymentId) {
+  cart.length = 0; drawCart();
+  document.querySelector(".co-in").hidden = true;
+  document.getElementById("coDone").hidden = false;
+  document.getElementById("doneId").textContent = id;
+  const pay = document.getElementById("donePay");
+  if (paymentId) {
+    pay.innerHTML = `<p>Paid <b>${rupees(s.total)}</b>. Payment ID <b>${paymentId}</b>.</p>`;
+  } else {
+    const text = orderText(id, s);
+    const href = ORDER_WHATSAPP ? `https://wa.me/${ORDER_WHATSAPP}?text=${encodeURIComponent(text)}`
+      : `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent("Order " + id)}&body=${encodeURIComponent(text)}`;
+    pay.innerHTML = (ON_NETLIFY ? "" : `<p><b>One last step:</b> send us the order so we can confirm it.</p>
+      <a class="co-place" href="${href}" target="_blank" rel="noopener">Send order ${ORDER_WHATSAPP ? "on WhatsApp" : "by email"}</a>
+      <p class="co-small">It opens ${ORDER_WHATSAPP ? "WhatsApp" : "your email app"} with everything filled in. Just press send.</p>`)
+      + `<p>Cash on delivery: please keep <b>${rupees(s.total)}</b> ready when it arrives.</p>`;
+  }
+  window.scrollTo(0, 0);
 }
 
 if (coForm) {
-  if (!UPI_ID) document.getElementById("coUpiNote").textContent = "We send a UPI payment request on WhatsApp right after you order";
   coForm.addEventListener("change", e => { if (e.target.name === "payment") drawCheckout(); });
   coForm.addEventListener("submit", async e => {
     e.preventDefault();
     if (!cart.length) return;
+    const f = coForm;
     const s = cartTotals(isCod());
     const id = "BB-" + Date.now().toString(36).toUpperCase().slice(-6);
-    coForm.order_id.value = id;
-    coForm.items.value = cart.map(c => `${cartLineText(c)} · ${rupees(c.price)}`).join("\n");
-    coForm.subtotal.value = s.subtotal;
-    coForm.bundle_discount.value = s.discount;
-    coForm.cod_fee.value = s.codFee;
-    coForm.total.value = s.total;
+    f.order_id.value = id;
+    f.items.value = cart.map(c => `${cartLineText(c)} · ${rupees(c.price)}`).join("\n");
+    f.subtotal.value = s.subtotal;
+    f.bundle_discount.value = s.discount;
+    f.cod_fee.value = s.codFee;
+    f.total.value = s.total;
     const btn = document.getElementById("coPlace");
-    btn.disabled = true; btn.textContent = "Placing order…";
-    let send = "";
-    if (ON_NETLIFY) {
-      try {
-        const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(coForm)).toString() });
-        if (!r.ok) throw new Error(r.status);
-      } catch (err) {
-        btn.disabled = false; drawCheckout();
-        toast("Couldn't place the order. Please try again, or write to bearandblood@gmail.com");
-        return;
-      }
-    } else {
-      const f = coForm;
-      const text = [`Bear and Blood order ${id}`, "", coForm.items.value, "",
-        `Subtotal: ${rupees(s.subtotal)}`, s.discount ? `Bundle saving: ${rupees(s.discount)}` : null, s.codFee ? `Cash on delivery: ${rupees(s.codFee)}` : null,
-        `Total: ${rupees(s.total)}`, `Payment: ${f.payment.value}`, "",
-        f.name.value, f.phone.value, f.email.value, f.address1.value, f.address2.value || null, `${f.city.value}, ${f.state.value} ${f.pincode.value}`,
-        f.note.value ? `Note: ${f.note.value}` : null].filter(l => l !== null).join("\n");
-      const href = ORDER_WHATSAPP ? `https://wa.me/${ORDER_WHATSAPP}?text=${encodeURIComponent(text)}`
-        : `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent("Order " + id)}&body=${encodeURIComponent(text)}`;
-      send = `<p><b>One last step:</b> send us the order so we can confirm it.</p>
-        <a class="co-place" href="${href}" target="_blank" rel="noopener">Send order ${ORDER_WHATSAPP ? "on WhatsApp" : "by email"}</a>
-        <p class="co-small">It opens ${ORDER_WHATSAPP ? "WhatsApp" : "your email app"} with everything filled in. Just press send.</p>`;
+    const reset = msg => { btn.disabled = false; drawCheckout(); if (msg) toast(msg); };
+    btn.disabled = true;
+
+    if (isCod()) {
+      btn.textContent = "Placing order…";
+      if (!(await saveToNetlify())) return reset("Couldn't place the order. Please try again, or write to bearandblood@gmail.com");
+      return showDone(id, s);
     }
-    const upi = !isCod();
-    cart.length = 0; drawCart();
-    document.querySelector(".co-in").hidden = true;
-    const done = document.getElementById("coDone");
-    done.hidden = false;
-    document.getElementById("doneId").textContent = id;
-    const pay = document.getElementById("donePay");
-    if (upi && UPI_ID) {
-      const link = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${s.total}.00&cu=INR&tn=${encodeURIComponent(id)}`;
-      pay.innerHTML = send + `<p>Pay <b>${rupees(s.total)}</b> by UPI to finish your order.</p>
-        <a class="co-place" href="${link}">Pay ${rupees(s.total)} by UPI</a>
-        <p class="co-small">On a computer? Pay <b>${rupees(s.total)}</b> to <b>${UPI_ID}</b> from any UPI app and add <b>${id}</b> as the note.</p>`;
-    } else if (upi) {
-      pay.innerHTML = send + `<p>We'll send a UPI payment request for <b>${rupees(s.total)}</b> to your WhatsApp shortly.</p>`;
-    } else {
-      pay.innerHTML = send + `<p>Cash on delivery: please keep <b>${rupees(s.total)}</b> ready when it arrives.</p>`;
-    }
-    window.scrollTo(0, 0);
+
+    btn.textContent = "Opening payment…";
+    try { await loadRazorpay(); } catch (err) { return reset("Couldn't open the payment window. Please try again, or choose cash on delivery"); }
+    const rzp = new Razorpay({
+      key: RAZORPAY_KEY,
+      amount: s.total * 100,
+      currency: "INR",
+      name: SHOP_NAME,
+      description: `Order ${id}`,
+      prefill: { name: f.name.value, email: f.email.value, contact: f.phone.value },
+      notes: {
+        order_id: id,
+        items: f.items.value.replace(/\n/g, " | ").slice(0, 250),
+        total: String(s.total),
+        name: f.name.value.slice(0, 250),
+        phone: f.phone.value,
+        email: f.email.value.slice(0, 250),
+        address: addressLine(f).slice(0, 250),
+        note: f.note.value.slice(0, 250),
+      },
+      theme: { color: "#1b1a18" },
+      handler: async res => {
+        f.payment_id.value = res.razorpay_payment_id;
+        await saveToNetlify();
+        showDone(id, s, res.razorpay_payment_id);
+      },
+      modal: { ondismiss: () => reset("Payment not completed. Your bag is still here") },
+    });
+    rzp.on("payment.failed", r => toast(`Payment failed: ${(r.error && r.error.description) || "please try again"}`));
+    rzp.open();
   });
   drawCheckout();
 }
