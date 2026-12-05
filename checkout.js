@@ -10,6 +10,8 @@ const SHOP_NAME = "Bear and Blood";
 // country code + number, digits only, e.g. "919876543210". Empty = cash-on-delivery orders go by email.
 const ORDER_WHATSAPP = "";
 const ORDER_EMAIL = "bearandblood@gmail.com";
+// Every order (paid or COD) is emailed here automatically through FormSubmit; no action needed from the customer.
+const ORDER_NOTIFY = "https://formsubmit.co/ajax/bearandblood@gmail.com";
 const ON_NETLIFY = /netlify\.app$/.test(location.hostname);
 
 const coForm = document.getElementById("coForm");
@@ -64,7 +66,25 @@ async function saveToNetlify() {
   } catch (e) { return false; }
 }
 
-function showDone(id, s, paymentId) {
+async function notifyOrder(id, s, paymentId) {
+  const f = coForm;
+  const body = {
+    _subject: `New order ${id} · ${rupees(s.total)} · ${paymentId ? "Paid" : "Cash on delivery"}`,
+    _template: "table", _captcha: "false", _replyto: f.email.value,
+    Order: id,
+    Payment: paymentId ? `Paid online (Razorpay ${paymentId})` : `Cash on delivery: collect ${rupees(s.total)}`,
+    Items: f.items.value, Total: rupees(s.total),
+    Name: f.name.value, Phone: f.phone.value, Email: f.email.value,
+    Address: addressLine(f), Note: f.note.value || "-",
+  };
+  try {
+    const r = await fetch(ORDER_NOTIFY, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body), keepalive: true });
+    const j = await r.json().catch(() => ({}));
+    return r.ok && String(j.success) !== "false";
+  } catch (e) { return false; }
+}
+
+function showDone(id, s, paymentId, sent) {
   cart.length = 0; drawCart();
   document.querySelector(".co-in").hidden = true;
   document.getElementById("coDone").hidden = false;
@@ -76,7 +96,7 @@ function showDone(id, s, paymentId) {
     const text = orderText(id, s);
     const href = ORDER_WHATSAPP ? `https://wa.me/${ORDER_WHATSAPP}?text=${encodeURIComponent(text)}`
       : `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent("Order " + id)}&body=${encodeURIComponent(text)}`;
-    pay.innerHTML = (ON_NETLIFY ? "" : `<p><b>One last step:</b> send us the order so we can confirm it.</p>
+    pay.innerHTML = (ON_NETLIFY || sent ? "" : `<p><b>One last step:</b> send us the order so we can confirm it.</p>
       <a class="co-place" href="${href}" target="_blank" rel="noopener">Send order ${ORDER_WHATSAPP ? "on WhatsApp" : "by email"}</a>
       <p class="co-small">It opens ${ORDER_WHATSAPP ? "WhatsApp" : "your email app"} with everything filled in. Just press send.</p>`)
       + `<p>Cash on delivery: please keep <b>${rupees(s.total)}</b> ready when it arrives.</p>`;
@@ -104,8 +124,9 @@ if (coForm) {
 
     if (isCod()) {
       btn.textContent = "Placing order…";
-      if (!(await saveToNetlify())) return reset("Couldn't place the order. Please try again, or write to bearandblood@gmail.com");
-      return showDone(id, s);
+      const sent = await notifyOrder(id, s);
+      if (!sent && ON_NETLIFY && !(await saveToNetlify())) return reset("Couldn't place the order. Please try again, or write to bearandblood@gmail.com");
+      return showDone(id, s, null, sent);
     }
 
     btn.textContent = "Opening payment…";
@@ -130,7 +151,7 @@ if (coForm) {
       theme: { color: "#1b1a18" },
       handler: async res => {
         f.payment_id.value = res.razorpay_payment_id;
-        await saveToNetlify();
+        await Promise.all([notifyOrder(id, s, res.razorpay_payment_id), saveToNetlify()]);
         showDone(id, s, res.razorpay_payment_id);
       },
       modal: { ondismiss: () => reset("Payment not completed. Your bag is still here") },
