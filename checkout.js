@@ -85,6 +85,7 @@ async function notifyOrder(id, s, paymentId) {
 }
 
 function showDone(id, s, paymentId, sent) {
+  bbTrack("Purchase", { value: s.total, currency: "INR", content_type: "product", content_ids: cart.map(c => c.p.id), num_items: cart.length }, id);
   cart.length = 0; drawCart();
   document.querySelector(".co-in").hidden = true;
   document.getElementById("coDone").hidden = false;
@@ -122,6 +123,7 @@ if (coForm) {
     const reset = msg => { btn.disabled = false; drawCheckout(); if (msg) toast(msg); };
     btn.disabled = true;
 
+    bbTrack("InitiateCheckout", { value: s.total, currency: "INR", num_items: cart.length, content_ids: cart.map(c => c.p.id) });
     if (isCod()) {
       btn.textContent = "Placing order…";
       const sent = await notifyOrder(id, s);

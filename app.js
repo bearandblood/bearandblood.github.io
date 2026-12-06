@@ -1,3 +1,11 @@
+// Meta Pixel. Paste the Pixel ID from Meta Events Manager to switch tracking on; empty = off.
+const META_PIXEL_ID = "";
+if (META_PIXEL_ID) {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+  fbq("init", META_PIXEL_ID); fbq("track", "PageView");
+}
+function bbTrack(ev, data, eventID) { try { if (window.fbq) fbq("track", ev, data, eventID ? { eventID } : undefined); } catch (e) {} }
+
 // The catalogue: Darshan (text-free folk-art back prints), Chitti, the word collection (famous lines from
 // Indian languages, back prints with a small bear on the front) and Thoppi (caps with the bear embroidered in
 // colour). Images live in img/nt/.
@@ -211,6 +219,7 @@ document.addEventListener("click", e => {
     e.preventDefault();
     const p = PRINTS.find(x => x.id === add.dataset.add);
     cart.push({ p, size: add.dataset.size, price: p.price, opt: p.line === CAPS ? "cap" : "tee" });
+    bbTrack("AddToCart", { content_ids: [p.id], content_name: p.name, content_type: "product", value: p.price, currency: "INR" });
     drawCart();
     toast(`${p.name}, size ${add.dataset.size}, added to bag`);
     return;

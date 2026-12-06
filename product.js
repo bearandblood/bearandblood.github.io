@@ -81,6 +81,7 @@ const SIZE_CHART = [["S", 21, 27.5, 9.5], ["M", 22, 28, 10], ["L", 23, 28.5, 10.
   const q = new URLSearchParams(location.search);
   const slug = q.get("print") || "shikar";
   const p = PRINTS.find(x => x.id === slug) || PRINTS.find(x => x.id === "shikar");
+  bbTrack("ViewContent", { content_ids: [p.id], content_name: p.name, content_type: "product", value: p.price, currency: "INR" });
   const d = DETAIL[p.id];
   const choices = LINE_OPTS[p.line];
   const cap = p.line === CAPS;
@@ -188,6 +189,7 @@ const SIZE_CHART = [["S", 21, 27.5, 9.5], ["M", 22, 28, 10], ["L", 23, 28.5, 10.
     if (e.target.closest("#pdAdd")) {
       const what = words ? [multi && `${colour[0].toUpperCase() + colour.slice(1)} tee`, p.styles && p.styles.find(x => x[0] === style)[1] + " style"].filter(Boolean).join(", ") : cap ? "" : OPTS[opt].label;
       cart.push({ p, size: opt === "poster" ? "A3" : cap ? "One size" : size, price: OPTS[opt].price, what, opt });
+      bbTrack("AddToCart", { content_ids: [p.id], content_name: p.name, content_type: "product", value: OPTS[opt].price, currency: "INR" });
       drawCart();
       add.textContent = "Added to cart";
       setTimeout(refresh, 1400);
