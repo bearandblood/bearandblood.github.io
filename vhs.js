@@ -14,7 +14,6 @@
     ["friend-shraddha-arch", .3, 1.04],
     ["her-ahimsa-stairs", .4, 1.04],
     ["friend-asli-passage", .3, 1.04],
-    ["her-suno-cot", .38, 1.04],
     ["me-shikar-stairs", .3, 1.04],
   ];
   // shot lengths in seconds: long holds broken up by bursts of quick cuts

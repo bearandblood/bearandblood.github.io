@@ -3,8 +3,6 @@
 const DETAIL = {
   ahimsa:     { ta: "அஹிம்சை", label: "Darshan · 01",
                 desc: "A bear sitting still. Non-violence as a posture, not a position. This print started with the idea that strength can look exactly like nothing" },
-  suno:       { ta: "கேள்", label: "Darshan · 02",
-                desc: "A cobra on a rotary phone. The snake has been on the line a long time. This tee exists because some questions need a different kind of carrier" },
   haq:        { ta: "உரிமை", label: "Darshan · 03",
                 desc: "A crow on a throne. Crows have always owned Indian public space: streets, wires, compound walls. They just never filed the paperwork. This tee is about that" },
   shraddha:   { ta: "பக்தி", label: "Darshan · 04",
@@ -62,7 +60,6 @@ const CAP_CARE = ["Hand wash cold", "Reshape and air dry", "Do not tumble dry", 
 const J = "img/jodi/", PP = "img/people/";
 const STILLS = {
   ahimsa:     [[J + "K5-ahimsa-arcade", "raw1"]],
-  suno:       [[PP + "friend-suno-corridor", "5"]],
   haq:        [[J + "K10-haq-mustard", "raw1"]],
   shraddha:   [[J + "K6-shraddha-spin", "raw1"], [PP + "friend-shraddha-arch", "5"]],
   mukt:       [[J + "M1-mukt-room", "1"], [J + "F4-mukt-pink", "3"]],
