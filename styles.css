@@ -1666,30 +1666,13 @@ body:has(.ynav:not(.nav-hidden)) .sh2-bar{top:96px}
   .pd-stick button{flex:none;padding:13px 18px;border:0;background:#1b1a18;color:#f5f1eb;font-family:"DM Sans",sans-serif;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
 }
 
-/* ---- The humans: a scrapbook page of the people who wear it (top of the homepage) ---- */
-.jd-sb{position:relative;overflow:hidden;background:#ece6da;padding:clamp(34px,5vw,72px) 0 clamp(40px,6vw,88px)}
-.jd-sb::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-  background-image:linear-gradient(rgba(22,19,15,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(22,19,15,.05) 1px,transparent 1px);background-size:28px 28px}
-.sb-head{position:relative;text-align:center;padding:0 var(--g);margin-bottom:clamp(26px,4vw,52px)}
-.sb-head h2{margin:0;font-weight:800;font-size:clamp(30px,5.4vw,78px);line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
-.sb-head p{margin:12px auto 0;max-width:34em;font-size:clamp(11px,1vw,13px);font-weight:500;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
-.sb-board{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(18px,2.4vw,36px) clamp(10px,1.4vw,22px);padding:0 clamp(16px,4vw,64px)}
-.sb-card{--r:0deg;position:relative;display:block;width:clamp(150px,14.5vw,236px);background:#fff;padding:9px 9px 34px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 24px -8px rgba(40,30,15,.28);
-  transform:rotate(var(--r));transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
-.sb-card:nth-child(even){margin-top:clamp(14px,2vw,30px)}
-.sb-card:nth-child(3n){margin-top:clamp(-6px,-.5vw,0px)}
-.sb-card img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;background:#ddd6c8}
-.sb-card span{position:absolute;left:0;right:0;bottom:9px;text-align:center;font-family:"DM Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#3a342b}
-.sb-card::before{content:"";position:absolute;z-index:1;top:-11px;left:50%;width:74px;height:24px;transform:translateX(-50%) rotate(calc(var(--r) * -1.6));
-  background:rgba(236,224,196,.78);box-shadow:0 1px 2px rgba(0,0,0,.06);-webkit-mask:linear-gradient(90deg,transparent 0 3px,#000 3px calc(100% - 3px),transparent calc(100% - 3px))}
-.sb-card:nth-child(4n+2)::before{left:22%;background:rgba(214,96,74,.55)}
-.sb-card:nth-child(4n+3)::before{left:74%;background:rgba(116,150,128,.55)}
-@media (hover:hover){.sb-card:hover{transform:rotate(0deg) translateY(-6px) scale(1.03);z-index:2;box-shadow:0 2px 4px rgba(0,0,0,.08),0 22px 40px -12px rgba(40,30,15,.35)}}
-/* phones: one swipeable strip of prints */
-@media (max-width:640px){
-  .sb-board{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:14px 20px 26px;gap:16px}
-  .sb-board::-webkit-scrollbar{display:none}
-  .sb-card{flex:0 0 56vw;width:56vw;scroll-snap-align:center}
-  .sb-card:nth-child(even),.sb-card:nth-child(3n){margin-top:12px}
-  .sb-card:nth-child(odd){margin-top:0}
-}
+/* ---- Humans page: the people who wear it, as a plain edge-to-edge collage ---- */
+.hm-head{text-align:center;padding:clamp(40px,6vw,88px) var(--g) clamp(28px,4vw,56px)}
+.hm-head h1{margin:0;font-weight:800;font-size:clamp(34px,6vw,88px);line-height:.9;letter-spacing:-.02em;text-transform:uppercase}
+.hm-head p{margin:14px auto 0;max-width:36em;font-size:clamp(11px,1vw,13px);font-weight:500;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.hm .jd-tiles.three .jd-tile{aspect-ratio:2/3}
+@media (max-width:640px){.hm .jd-tiles.three .jd-tile:last-child{aspect-ratio:4/5}}
+.hm .jd-tiles.two .jd-tile{aspect-ratio:4/5}
+.hm-end{display:flex;justify-content:center;padding:clamp(40px,6vw,80px) var(--g)}
+/* phones: three nav links would run into the centred bear, so Home steps out (the bear itself links home) */
+@media (max-width:640px){.ynav .ylinks a[href="/"]{display:none}.ynav .ylinks{gap:16px}body.made .ylinks a{letter-spacing:.12em}}
