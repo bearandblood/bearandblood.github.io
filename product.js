@@ -95,6 +95,27 @@ const SIZE_CHART = [["S", 21, 27.5, 9.5], ["M", 22, 28, 10], ["L", 23, 28.5, 10.
   }
 
   document.title = `${p.name} · Bear and Blood`;
+  // search: a real title, description, canonical URL and Product data for each print
+  (() => {
+    const kind = cap ? "cap" : "oversized tee";
+    const url = `https://www.bearandblood.com/product?print=${p.id}`;
+    const descText = `${p.name}: ${cap ? "a cap with the bear embroidered" : "an oversized 220 GSM cotton tee with an Indian folk art back print, screen printed in India"}. Rs. ${p.price}, free shipping across India.`;
+    document.title = `${p.name} ${kind} · Bear and Blood`;
+    const meta = (sel, make) => document.head.querySelector(sel) || document.head.appendChild(make());
+    meta('meta[name="description"]', () => Object.assign(document.createElement("meta"), { name: "description" })).content = descText;
+    meta('link[rel="canonical"]', () => Object.assign(document.createElement("link"), { rel: "canonical" })).href = url;
+    const ld = document.createElement("script");
+    ld.type = "application/ld+json";
+    ld.textContent = JSON.stringify({
+      "@context": "https://schema.org", "@type": "Product",
+      name: `${p.name} ${kind}`, description: (d && d.desc) || descText,
+      image: [new URL(p.cut, location.origin + "/").href], sku: p.id, url,
+      brand: { "@type": "Brand", name: "Bear and Blood" },
+      offers: { "@type": "Offer", url, priceCurrency: "INR", price: String(p.price), availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition",
+        shippingDetails: { "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: "0", currency: "INR" }, shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" } } }
+    });
+    document.head.appendChild(ld);
+  })();
   document.getElementById("pdLabel").textContent = p.line === "darshan" ? d.label : `${SHOP_LINES[p.line].title} · ${d.label}`;
   // the name in English, bold; the Hindi and Tamil words side by side underneath
   document.getElementById("pdHi").textContent = p.name;
