@@ -1118,10 +1118,11 @@ body.made{--annh:32px;--barh:64px;--navh:calc(var(--annh) + var(--barh));backgro
 .jd-ann{position:fixed;top:0;left:0;right:0;z-index:52;height:var(--annh);background:#f1efe9;color:#1b1a18;display:flex;align-items:center;justify-content:center;gap:clamp(18px,6vw,90px);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .jd-ann > span{opacity:.6;font-size:15px;line-height:1}
 .jd-ann-msgs{position:relative;height:var(--annh);width:min(70vw,560px);overflow:hidden}
-.jd-ann-msgs p{position:absolute;inset:0;margin:0;display:grid;place-items:center;text-align:center;white-space:nowrap;opacity:0;animation:jdann 15s infinite}
+.jd-ann-msgs p{position:absolute;inset:0;margin:0;display:grid;place-items:center;text-align:center;white-space:nowrap;opacity:0;animation:jdann 20s infinite}
 .jd-ann-msgs p:nth-child(2){animation-delay:5s}
 .jd-ann-msgs p:nth-child(3){animation-delay:10s}
-@keyframes jdann{0%{opacity:0;transform:translateY(6px)}4%,30%{opacity:1;transform:none}34%,100%{opacity:0;transform:translateY(-6px)}}
+.jd-ann-msgs p:nth-child(4){animation-delay:15s}
+@keyframes jdann{0%{opacity:0;transform:translateY(6px)}3%,22%{opacity:1;transform:none}25%,100%{opacity:0;transform:translateY(-6px)}}
 @media (max-width:640px){.jd-ann{font-size:9.5px;letter-spacing:.1em}.jd-ann-msgs{width:80vw}}
 .ynav.nav-hidden ~ .jd-ann{transform:translateY(-100%)}
 

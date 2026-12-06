@@ -1,5 +1,5 @@
 // Checkout: the bag from app.js (localStorage).
-// Payment: "Pay now" through Razorpay Checkout (UPI, cards, netbanking) or cash on delivery (+ Rs. 40).
+// Payment: "Pay now" through Razorpay Checkout (UPI, cards, netbanking) or cash on delivery (+ Rs. 40). Paying online takes Rs. 40 off.
 // There is no server, so Razorpay is opened with the public Key ID only (never the secret). Each payment carries
 // the order number, items and address in its notes: find paid orders in the Razorpay dashboard → Payments.
 // Cash-on-delivery orders are sent to us by WhatsApp (if ORDER_WHATSAPP is set) or email.
@@ -28,12 +28,13 @@ function drawCheckout() {
   }
   document.getElementById("coPlace").disabled = false;
   items.innerHTML = cart.map(c => `<li><img src="${c.p.flat}" alt=""><span>${c.p.name}${c.what ? `<br><i>${c.what}</i>` : ""}<br><i>${c.size === "A3" ? "A3" : c.size === "One size" ? "One size" : "Size " + c.size}</i></span><b>${rupees(c.price)}</b></li>`).join("");
-  const s = cartTotals(isCod());
+  const s = cartTotals(isCod(), !isCod());
   document.getElementById("coTotals").innerHTML = `
     <div class="bag-row"><span>Subtotal</span><span>${rupees(s.subtotal)}</span></div>
     ${s.discount ? `<div class="bag-row save"><span>Bundle, ${s.tees} tees</span><span>− ${rupees(s.discount)}</span></div>` : ""}
     <div class="bag-row"><span>Shipping</span><span>Free</span></div>
     ${s.codFee ? `<div class="bag-row"><span>Cash on delivery</span><span>${rupees(s.codFee)}</span></div>` : ""}
+    ${s.prepaidOff ? `<div class="bag-row save"><span>Paid online</span><span>− ${rupees(s.prepaidOff)}</span></div>` : ""}
     <div class="bag-row total"><span>Total</span><span>${rupees(s.total)}</span></div>`;
   document.getElementById("coPlace").textContent = `${isCod() ? "Place order" : "Pay now"} · ${rupees(s.total)}`;
 }
@@ -51,7 +52,7 @@ const loadRazorpay = () => rzpLoading || (rzpLoading = new Promise((ok, fail) =>
 function orderText(id, s) {
   const f = coForm;
   return [`${SHOP_NAME} order ${id}`, "", f.items.value, "",
-    `Subtotal: ${rupees(s.subtotal)}`, s.discount ? `Bundle saving: ${rupees(s.discount)}` : null, s.codFee ? `Cash on delivery: ${rupees(s.codFee)}` : null,
+    `Subtotal: ${rupees(s.subtotal)}`, s.discount ? `Bundle saving: ${rupees(s.discount)}` : null, s.codFee ? `Cash on delivery: ${rupees(s.codFee)}` : null, s.prepaidOff ? `Paid online saving: ${rupees(s.prepaidOff)}` : null,
     `Total: ${rupees(s.total)}`, `Payment: ${f.payment.value}`, "",
     f.name.value, f.phone.value, f.email.value, f.address1.value, f.address2.value || null, `${f.city.value}, ${f.state.value} ${f.pincode.value}`,
     f.note.value ? `Note: ${f.note.value}` : null].filter(l => l !== null).join("\n");
@@ -111,7 +112,7 @@ if (coForm) {
     e.preventDefault();
     if (!cart.length) return;
     const f = coForm;
-    const s = cartTotals(isCod());
+    const s = cartTotals(isCod(), !isCod());
     const id = "BB-" + Date.now().toString(36).toUpperCase().slice(-6);
     f.order_id.value = id;
     f.items.value = cart.map(c => `${cartLineText(c)} · ${rupees(c.price)}`).join("\n");

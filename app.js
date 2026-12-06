@@ -164,6 +164,7 @@ function countFilters() {
 // Tee bundles (tees only; caps and posters keep their own prices):
 // 1 tee Rs. 1,100 · 2 tees Rs. 1,900 · 3 tees Rs. 2,700 · 4 or more Rs. 850 each
 const COD_FEE = 40;
+const PREPAID_OFF = 40; // Rs. off when the order is paid online
 const teeBundle = n => n <= 0 ? 0 : n === 1 ? PRICE : n === 2 ? 1900 : n === 3 ? 2700 : 850 * n;
 const BUNDLE_NOTE = "2 tees Rs. 1,900 · 3 tees Rs. 2,700 · 4 or more Rs. 850 each";
 const cart = [];
@@ -171,12 +172,13 @@ try { (JSON.parse(localStorage.getItem("bbCart") || "[]")).forEach(c => { const 
 const saveCart = () => localStorage.setItem("bbCart", JSON.stringify(cart.map(({ p, ...c }) => ({ ...c, id: p.id }))));
 // a line is a tee unless it is a cap or a poster on its own
 const isTee = c => c.p.line !== CAPS && c.opt !== "poster";
-function cartTotals(cod = false) {
+function cartTotals(cod = false, prepaid = false) {
   const subtotal = cart.reduce((t, c) => t + c.price, 0);
   const tees = cart.filter(isTee).length;
   const discount = tees * PRICE - teeBundle(tees);
   const codFee = cod && cart.length ? COD_FEE : 0;
-  return { subtotal, tees, discount, codFee, total: subtotal - discount + codFee };
+  const prepaidOff = prepaid && !cod && cart.length ? PREPAID_OFF : 0;
+  return { subtotal, tees, discount, codFee, prepaidOff, total: subtotal - discount + codFee - prepaidOff };
 }
 const cartLineText = c => `${c.p.name}${c.what ? " · " + c.what : ""}${c.size && c.size !== "One size" ? " · " + c.size : ""}`;
 function toast(msg) {
