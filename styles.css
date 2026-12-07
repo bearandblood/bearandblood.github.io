@@ -1678,9 +1678,9 @@ body:has(.ynav:not(.nav-hidden)) .sh2-bar{top:96px}
 .yhum{display:none;font-size:11.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#f3efe7}
 .yhum[aria-current="page"]{text-decoration:underline;text-underline-offset:5px}
 @media (max-width:640px){.ynav .ylinks a[href="/humans"]{display:none}.ynav .ylinks{gap:16px}.yhum{display:inline}.ynav .yright{gap:16px}}
-/* humans: Asli and Shikar large up top, the rest in a tighter grid */
-.hm-big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.hm-big .jd-tile{aspect-ratio:4/5}
-.hm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+/* humans: one grid, Asli big then small ones, Shikar big then the rest */
+.hm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row dense}
 .hm-grid .jd-tile{aspect-ratio:2/3}
-@media (max-width:640px){.hm-big{grid-template-columns:1fr}.hm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hm-grid .jd-tile.big{grid-column:1 / span 2;grid-row:span 2}
+.hm-grid .jd-tile.big.right{grid-column:3 / span 2}
+@media (max-width:640px){.hm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-grid .jd-tile.big,.hm-grid .jd-tile.big.right{grid-column:1 / -1}}
