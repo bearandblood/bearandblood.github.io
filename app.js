@@ -117,7 +117,7 @@ function cardsHTML(k) {
 // one block per collection (head + cards); the shop page filters them, the homepage shows them all.
 // On the shop page each collection is a split: a tall campaign photo pinned on the left while its cards scroll
 // on the right (3 across for big collections, 2 across for small ones), so products show without long scrolling.
-const srcset = ph => `${ph[0]}-s.webp?v=${ph[1]} 1000w, ${ph[0]}-m.webp?v=${ph[1]} 1400w, ${ph[0]}.webp?v=${ph[1]} 2400w`;
+const srcset = ph => `${ph[0]}-s.webp?v=z${ph[1]} 1000w, ${ph[0]}-m.webp?v=${ph[1]} 1400w, ${ph[0]}.webp?v=${ph[1]} 2400w`;
 const linePhoto = (k, c) => c.photo ? `<a class="sh2-photo" href="shop.html?c=${k}"><img srcset="${srcset(c.photo)}" sizes="(max-width:860px) 100vw, 40vw" src="${c.photo[0]}-m.webp?v=${c.photo[1]}" alt="${c.photo[2]}" loading="lazy"><span class="jd-box">${c.title}</span></a>` : "";
 const lineExtra = c => c.extra ? `<figure class="sh2-extra"><a href="${c.extra[3]}"><img srcset="${srcset(c.extra)}" sizes="(max-width:860px) 50vw, 28vw" src="${c.extra[0]}-m.webp?v=${c.extra[1]}" alt="${c.extra[2]}" loading="lazy"></a></figure>` : "";
 const lineHead = (k, c, filter) => `<div class="rp-head"><div><h2>${c.title}</h2><p class="rp-sub">${c.hi}</p></div><div class="rp-meta"><span>${c.note}</span><span>${c.price}</span>${filter === "all" ? `<a href="shop.html?c=${k}">Shop ${c.title} →</a>` : ""}</div></div>`;

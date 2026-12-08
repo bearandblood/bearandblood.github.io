@@ -130,7 +130,7 @@ const SIZE_CHART = [["S", 21, 27.5, 9.5], ["M", 22, 28, 10], ["L", 23, 28.5, 10.
   let colour = words && p.colours.includes(q.get("colour")) ? q.get("colour") : p.tee;
   let style = p.styles ? (p.styles.find(x => x[0] === q.get("style")) || p.styles[0])[0] : null;
   const still = ([base, v, wide]) => ({ src: `${base}-m.webp?v=${v}`, wide,
-    srcset: wide ? "" : `${base}-s.webp?v=${v} 667w, ${base}-m.webp?v=${v} 933w, ${base}.webp?v=${v} 1600w`, alt: `The ${p.name} tee, worn` });
+    srcset: wide ? "" : `${base}-s.webp?v=z${v} 667w, ${base}-m.webp?v=${v} 933w, ${base}.webp?v=${v} 1600w`, alt: `The ${p.name} tee, worn` });
   const drawGallery = () => {
     const v = words ? p.look(colour, style) : p;
     const worn = colour === p.tee ? WORN[p.id] : WORN_COLOUR[p.id + "-" + colour];
