@@ -242,7 +242,7 @@ button{font:inherit;color:inherit}
 .empty{grid-column:1/-1;text-align:center;color:var(--soft);padding:60px 0}
 
 /* cart drawer */
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:60;background:var(--cream);box-shadow:-20px 0 60px rgba(0,0,0,.18);display:grid;grid-template-rows:auto 1fr auto;padding:18px max(18px, env(safe-area-inset-right,0px)) 18px 18px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:80;background:var(--cream);box-shadow:-20px 0 60px rgba(0,0,0,.18);display:grid;grid-template-rows:auto 1fr auto;padding:18px max(18px, env(safe-area-inset-right,0px)) 18px 18px}
 .drawer[hidden]{display:none}
 .drawer h2{margin:0;font-family:var(--f-word);font-weight:400;font-size:28px}
 .drawer header{display:flex;justify-content:space-between;align-items:center}
@@ -1684,3 +1684,6 @@ body:has(.ynav:not(.nav-hidden)) .sh2-bar{top:96px}
 .hm-grid .jd-tile.big{grid-column:1 / span 2;grid-row:span 2}
 .hm-grid .jd-tile.big.right{grid-column:3 / span 2}
 @media (max-width:640px){.hm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-grid .jd-tile.big,.hm-grid .jd-tile.big.right{grid-column:1 / -1}}
+
+.pd-assure{margin:10px 0 0;font-size:12.5px;letter-spacing:.02em;color:rgba(27,26,24,.72);text-align:center}
+.co-opt{font-style:normal;opacity:.6}

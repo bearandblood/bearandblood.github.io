@@ -71,11 +71,11 @@ async function notifyOrder(id, s, paymentId) {
   const f = coForm;
   const body = {
     _subject: `New order ${id} · ${rupees(s.total)} · ${paymentId ? "Paid" : "Cash on delivery"}`,
-    _template: "table", _captcha: "false", _replyto: f.email.value,
+    _template: "table", _captcha: "false", ...(f.email.value ? { _replyto: f.email.value } : {}),
     Order: id,
     Payment: paymentId ? `Paid online (Razorpay ${paymentId})` : `Cash on delivery: collect ${rupees(s.total)}`,
     Items: f.items.value, Total: rupees(s.total),
-    Name: f.name.value, Phone: f.phone.value, Email: f.email.value,
+    Name: f.name.value, Phone: f.phone.value, Email: f.email.value || "-",
     Address: addressLine(f), Note: f.note.value || "-",
   };
   try {

@@ -211,7 +211,7 @@ const SIZE_CHART = [["S", 21, 27.5, 9.5], ["M", 22, 28, 10], ["L", 23, 28.5, 10.
       drawCart();
       add.textContent = "Added to cart";
       setTimeout(refresh, 1400);
-      toast(`${p.name}${what ? ", " + what : ""}${opt === "poster" || cap ? "" : ", size " + size}, added to bag`);
+      setTimeout(openBag, 350);
     }
   });
 

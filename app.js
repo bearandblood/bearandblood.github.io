@@ -180,6 +180,7 @@ function cartTotals(cod = false, prepaid = false) {
   return { subtotal, tees, discount, codFee, prepaidOff, total: subtotal - discount + codFee - prepaidOff };
 }
 const cartLineText = c => `${c.p.name}${c.what ? " · " + c.what : ""}${c.size && c.size !== "One size" ? " · " + c.size : ""}`;
+function openBag() { const d = document.getElementById("drawer"); if (d) d.hidden = false; }
 function toast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg; t.hidden = false;
@@ -222,7 +223,7 @@ document.addEventListener("click", e => {
     cart.push({ p, size: add.dataset.size, price: p.price, opt: p.line === CAPS ? "cap" : "tee" });
     bbTrack("AddToCart", { content_ids: [p.id], content_name: p.name, content_type: "product", value: p.price, currency: "INR" });
     drawCart();
-    toast(`${p.name}, size ${add.dataset.size}, added to bag`);
+    openBag();
     return;
   }
   const f = e.target.closest("[data-filter]");
@@ -234,7 +235,7 @@ document.addEventListener("click", e => {
   }
   const rm = e.target.closest("[data-remove]");
   if (rm) { cart.splice(+rm.dataset.remove, 1); drawCart(); return; }
-  if (e.target.closest("[data-open-cart]")) { e.preventDefault(); document.getElementById("drawer").hidden = false; }
+  if (e.target.closest("[data-open-cart]")) { e.preventDefault(); openBag(); }
   if (e.target.closest("[data-close-cart]")) document.getElementById("drawer").hidden = true;
   if (e.target.closest(".ph") && !e.target.closest("button")) e.preventDefault();
 });
