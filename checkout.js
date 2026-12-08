@@ -124,7 +124,7 @@ if (coForm) {
     const reset = msg => { btn.disabled = false; drawCheckout(); if (msg) toast(msg); };
     btn.disabled = true;
 
-    bbTrack("InitiateCheckout", { value: s.total, currency: "INR", num_items: cart.length, content_ids: cart.map(c => c.p.id) });
+    bbTrack("AddPaymentInfo", { value: s.total, currency: "INR", num_items: cart.length, content_ids: cart.map(c => c.p.id) });
     if (isCod()) {
       btn.textContent = "Placing order…";
       const sent = await notifyOrder(id, s);
@@ -163,4 +163,6 @@ if (coForm) {
     rzp.open();
   });
   drawCheckout();
+  // reaching the checkout page counts as starting checkout; tapping Pay / Place order is AddPaymentInfo
+  if (cart.length) { const s0 = cartTotals(); bbTrack("InitiateCheckout", { value: s0.total, currency: "INR", num_items: cart.length, content_ids: cart.map(c => c.p.id) }); }
 }
