@@ -58,6 +58,8 @@ const CAP_CARE = ["Hand wash cold", "Reshape and air dry", "Do not tumble dry", 
 // THE GALLERY STANDARD (Dec 4): every tee opens on its back print, swipe to the front, then 1 or 2 worn stills.
 // Stills are full-size 2:3 photos (img/jodi, img/people) with -s/-m copies; a new tee gets its entry here.
 const J = "img/jodi/", PP = "img/people/";
+// silent looping films, a slide after the back and front prints (img/films/)
+const FILMS = { haq: 1, shikar: 1 };
 const STILLS = {
   ahimsa:     [[J + "K5-ahimsa-arcade", "raw1"]],
   haq:        [[J + "K10-haq-mustard", "raw1"]],
@@ -138,6 +140,7 @@ const SIZE_CHART = [["S", 21, 27.5, 9.5], ["M", 22, 28, 10], ["L", 23, 28.5, 10.
     const shots = [
       { src: v.cut, alt: cap ? `The ${p.name}` : `The ${p.name} tee, back print`, cut: true },
       { src: v.cutFront, alt: cap ? `The ${p.name}, close up` : `The ${p.name} tee, front`, cut: true },
+      FILMS[p.id] && !words && { src: `/img/films/${p.id}-poster.webp?v=${FILMS[p.id]}`, film: `/img/films/${p.id}.mp4?v=${FILMS[p.id]}`, alt: `The ${p.name} tee, film` },
       ...stills,
     ].filter((s, i, all) => s && s.src && all.findIndex(o => o.src === s.src) === i);
     carousel(document.getElementById("pdGallery"), shots);
@@ -249,7 +252,7 @@ function carousel(el, shots) {
     <div class="pc-frame">
       <div class="pc-track" tabindex="0" aria-roledescription="carousel" aria-label="Photos, ${n}">
         ${shots.map((s, i) => `<figure class="pc-slide${s.cut ? " cut" : ""}${s.wide ? " pc-wide" : ""}" aria-label="${pad(i)} of ${n}">
-          <img src="${s.src}"${s.srcset ? ` srcset="${s.srcset}" sizes="(max-width:860px) 100vw, 46vw"` : ""} alt="${s.alt}"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async" draggable="false"></figure>`).join("")}
+          ${s.film ? `<video poster="${s.src}" data-src="${s.film}" muted loop playsinline preload="none" aria-label="${s.alt}"></video>` : `<img src="${s.src}"${s.srcset ? ` srcset="${s.srcset}" sizes="(max-width:860px) 100vw, 46vw"` : ""} alt="${s.alt}"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async" draggable="false">`}</figure>`).join("")}
       </div>
       ${n > 1 ? `<button class="pc-arrow prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="pc-arrow next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : ""}
@@ -257,6 +260,15 @@ function carousel(el, shots) {
     ${n > 1 ? `<div class="pc-dots" aria-hidden="true">${shots.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>
     <div class="pc-thumbs">${shots.map((s, i) => `<button type="button" class="pc-thumb${s.cut ? " cut" : ""}${i ? "" : " on"}" aria-label="Show photo ${i + 1}"><img src="${s.src}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}`;
   const track = el.querySelector(".pc-track");
+  // a film loads only when its slide is in view, plays while seen, pauses when swiped away
+  el.querySelectorAll("video[data-src]").forEach(v => {
+    v.muted = true;
+    if (!("IntersectionObserver" in window)) return;
+    new IntersectionObserver(e => e.forEach(x => {
+      if (x.intersectionRatio > .6) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+      else v.pause();
+    }), { root: track, threshold: [0, .6] }).observe(v);
+  });
   if (n < 2) return;
   const go = i => track.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * track.clientWidth, behavior: "smooth" });
   let cur = 0;

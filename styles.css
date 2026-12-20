@@ -1593,7 +1593,7 @@ body:has(.ynav:not(.nav-hidden)) .sh2-bar{top:96px}
 .pc-track::-webkit-scrollbar{display:none}
 .pc-track:focus-visible{box-shadow:inset 0 0 0 2px #1b1a18}
 .pc-slide{flex:0 0 100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always;aspect-ratio:2/3;background:#e7e3da;overflow:hidden}
-.pc-slide img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.pc-slide img,.pc-slide video{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
 .pc-slide.cut{background:#efebe3}
 .pc-slide.cut img{object-fit:contain;padding:9% 7%}
 .pc-slide.pc-wide{background:#151412}
