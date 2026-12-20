@@ -1221,10 +1221,10 @@ body.made .lb-full{overflow:hidden}
 
 /* Jodi version: two-up campaign opener + landscape "New in" banner */
 .jd-hero2{position:relative;display:grid;grid-template-columns:1fr 1fr;color:#fff;background:#111}
-.jd-hero2 img{width:100%;aspect-ratio:2/3;max-height:calc(100svh - var(--navh));object-fit:cover;object-position:50% 8%}
+.jd-hero2 img,.jd-hero2 video{width:100%;aspect-ratio:2/3;max-height:calc(100svh - var(--navh));object-fit:cover;object-position:50% 8%}
 .jd-hero2::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg, transparent 50%, rgba(0,0,0,.4))}
 .jd-hero2 .jd-lock{bottom:clamp(30px,7%,90px)}
-@media (max-width:640px){.jd-hero2 img{max-height:none}}
+@media (max-width:640px){.jd-hero2 img,.jd-hero2 video{max-height:none}}
 .jd-banner{position:relative;display:block;overflow:hidden;aspect-ratio:16/9;color:#fff;background:#111}
 .jd-banner img{width:100%;height:100%;object-fit:cover;transform-origin:62% 40%}
 .jd-banner::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.12)}
@@ -1282,7 +1282,7 @@ body.made .pd-gallery img[src*="S15-suno-corridor"],body.made .bd-look-photo img
   .jd-campaign.three img:nth-of-type(3){grid-column:1/-1;aspect-ratio:4/3}
 }
 @media (max-width:640px){
-  .jd-hero2 img{aspect-ratio:9/16;max-height:78svh}
+  .jd-hero2 img,.jd-hero2 video{aspect-ratio:9/16;max-height:78svh}
   .jd-hero2 .jd-lock{bottom:22px}
   .jd-lock p{font-size:9px;letter-spacing:.2em}
   .jd-tiles.three .jd-tile b{font-size:11px}
@@ -1709,6 +1709,9 @@ body:has(.ynav:not(.nav-hidden)) .sh2-bar{top:96px}
 .lost .bear{width:100%;max-width:520px;margin-bottom:28px;overflow:hidden}
 @media (min-width:700px){.lost .bear{background:#e7e3da;max-width:560px;padding:24px 0}.lost .bear video{inset:24px 0 auto}}
 
-/* ---------- films on the homepage ---------- */
-.jd-films .jd-tile{aspect-ratio:9/16}
-.jd-films video{display:block;width:100%;height:100%;object-fit:cover}
+/* ---------- films at the top of the homepage ---------- */
+.jd-hero2 video{display:block;object-position:50% 35%}
+.jd-hero2 .jd-hero-shop{position:static;transform:none;color:#fff;background:rgba(0,0,0,.18)}
+.jd-hero2 .jd-hero-shop:hover{background:#fff;color:#1b1a18}
+.jd-worn .jd-tile{aspect-ratio:2/3}
+.jd-worn .jd-tile img{object-position:50% 8%}

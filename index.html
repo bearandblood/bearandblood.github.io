@@ -28,7 +28,8 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=Inter+Tight:wght@500&family=DM+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=Inter+Tight:wght@500&family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=Inter+Tight:wght@500&family=DM+Mono:wght@400;500&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=129">
+<link rel="stylesheet" href="styles.css?v=130">
+<link rel="preload" as="image" href="img/films/shikar-poster.webp?v=3" fetchpriority="high"><link rel="preload" as="image" href="img/films/haq-poster.webp?v=3">
 </head>
 <body class="yonder made">
 
@@ -54,10 +55,11 @@
 <main class="jd">
   <!-- Jodi version: two-up campaign opener on saturated backdrops, lockup across both -->
   <section class="jd-hero2" aria-labelledby="jdTitle">
-    <img srcset="img/jodi/T3-asli-troupe-s.webp?v=z1 667w, img/jodi/T3-asli-troupe-m.webp?v=1c 934w, img/jodi/T3-asli-troupe.webp?v=1c 1600w" sizes="(max-width:640px) 50vw, 50vw" src="img/jodi/T3-asli-troupe.webp?v=1c" alt="The Asli tee, worn by a figure in a peacock mask against an oxblood plaster wall" fetchpriority="high">
-    <img srcset="img/jodi/T1-mukt-troupe-s.webp?v=z1 667w, img/jodi/T1-mukt-troupe-m.webp?v=1c 934w, img/jodi/T1-mukt-troupe.webp?v=1c 1600w" sizes="50vw" src="img/jodi/T1-mukt-troupe.webp?v=1c" alt="The Mukt tee, worn by a masked figure carrying a stick across his shoulder, against a rust-red lime plaster wall">
+    <video poster="img/films/shikar-poster.webp?v=3" data-src="img/films/shikar.mp4?v=3" muted loop playsinline preload="none" aria-label="The Shikar tee, film"></video>
+    <video poster="img/films/haq-poster.webp?v=3" data-src="img/films/haq.mp4?v=3" muted loop playsinline preload="none" aria-label="The Haq tee, film"></video>
     <div class="jd-lock">
       <h1 id="jdTitle" class="jd-brand">Bear and Blood</h1>
+      <a class="jd-box jd-hero-shop" href="/shop">Shop now</a>
     </div>
   </section>
 
@@ -67,17 +69,23 @@
     <span class="jd-box">Shop now</span>
   </a>
 
-  <!-- the films (After Effects edits), silent loops (Shikar AE edit, Haq first generation) that load only when they come into view -->
-  <section class="jd-tiles two jd-films" aria-label="Films">
-    <a class='jd-tile' href='/product?print=shikar'><video poster="img/films/shikar-poster.webp?v=2" data-src="img/films/shikar.mp4?v=2" muted loop playsinline preload="none" aria-label="The Shikar tee, film"></video><b>SHIKAR</b></a>
-    <a class='jd-tile' href='/product?print=haq'><video poster="img/films/haq-poster.webp?v=2" data-src="img/films/haq.mp4?v=2" muted loop playsinline preload="none" aria-label="The Haq tee, film"></video><b>HAQ</b></a>
+  <!-- Asli and Mukt, worn (they opened the page before the films) -->
+  <section class="jd-tiles two jd-worn" aria-label="Asli and Mukt">
+    <a class='jd-tile' href='/product?print=asli'><img srcset="img/jodi/T3-asli-troupe-s.webp?v=z1 667w, img/jodi/T3-asli-troupe-m.webp?v=1c 934w, img/jodi/T3-asli-troupe.webp?v=1c 1600w" sizes="50vw" src="img/jodi/T3-asli-troupe.webp?v=1c" alt="The Asli tee, worn by a figure in a peacock mask against an oxblood plaster wall" loading="lazy" decoding="async"><b>ASLI</b></a>
+    <a class='jd-tile' href='/product?print=mukt'><img srcset="img/jodi/T1-mukt-troupe-s.webp?v=z1 667w, img/jodi/T1-mukt-troupe-m.webp?v=1c 934w, img/jodi/T1-mukt-troupe.webp?v=1c 1600w" sizes="50vw" src="img/jodi/T1-mukt-troupe.webp?v=1c" alt="The Mukt tee, worn by a masked figure carrying a stick across his shoulder, against a rust-red lime plaster wall" loading="lazy" decoding="async"><b>MUKT</b></a>
   </section>
+
   <script>
+  // the films at the top: still frames show at once; the videos start only after the page has loaded,
+  // never for reduced motion or data saver, and pause while scrolled away
   (() => {
-    if (!("IntersectionObserver" in window)) return;
-    document.querySelectorAll(".jd-films video").forEach(v => new IntersectionObserver(e => e.forEach(x => {
-      if (x.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.muted = true; v.play().catch(() => {}); } else v.pause();
-    }), { rootMargin: "200px 0px" }).observe(v));
+    const vids = document.querySelectorAll(".jd-hero2 video");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData)) return;
+    addEventListener("load", () => setTimeout(() => {
+      vids.forEach(v => { v.src = v.dataset.src; v.muted = true; v.play().catch(() => {}); });
+      if ("IntersectionObserver" in window) new IntersectionObserver(e => vids.forEach(v => e[0].isIntersecting ? v.play().catch(() => {}) : v.pause()))
+        .observe(document.querySelector(".jd-hero2"));
+    }, 300));
   })();
   </script>
 
