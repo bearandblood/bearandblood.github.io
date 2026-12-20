@@ -28,7 +28,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=Inter+Tight:wght@500&family=DM+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=Inter+Tight:wght@500&family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=Inter+Tight:wght@500&family=DM+Mono:wght@400;500&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=128">
+<link rel="stylesheet" href="styles.css?v=129">
 </head>
 <body class="yonder made">
 
@@ -66,6 +66,20 @@
     <img srcset="img/jodi/BEAR-wide-s.webp?v=z1 1000w, img/jodi/BEAR-wide-m.webp?v=1c 1400w, img/jodi/BEAR-wide.webp?v=1c 2400w" sizes="100vw" class="jd-zoom" src="img/jodi/BEAR-wide.webp?v=1c" alt="The bear, embroidered in white thread on the chest of a black tee, with the bear and www.bearandblood.com on the neck label" loading="lazy" decoding="async">
     <span class="jd-box">Shop now</span>
   </a>
+
+  <!-- the films (After Effects edits), silent loops that load only when they come into view -->
+  <section class="jd-tiles two jd-films" aria-label="Films">
+    <a class='jd-tile' href='/product?print=shikar'><video poster="img/films/shikar-poster.webp?v=2" data-src="img/films/shikar.mp4?v=2" muted loop playsinline preload="none" aria-label="The Shikar tee, film"></video><b>SHIKAR</b></a>
+    <a class='jd-tile' href='/product?print=haq'><video poster="img/films/haq-poster.webp?v=1" data-src="img/films/haq.mp4?v=1" muted loop playsinline preload="none" aria-label="The Haq tee, film"></video><b>HAQ</b></a>
+  </section>
+  <script>
+  (() => {
+    if (!("IntersectionObserver" in window)) return;
+    document.querySelectorAll(".jd-films video").forEach(v => new IntersectionObserver(e => e.forEach(x => {
+      if (x.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.muted = true; v.play().catch(() => {}); } else v.pause();
+    }), { rootMargin: "200px 0px" }).observe(v));
+  })();
+  </script>
 
   <!-- the tiger, worn and up close -->
   <section class="jd-pair" aria-label="Shikar">

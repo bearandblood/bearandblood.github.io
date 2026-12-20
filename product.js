@@ -59,7 +59,7 @@ const CAP_CARE = ["Hand wash cold", "Reshape and air dry", "Do not tumble dry", 
 // Stills are full-size 2:3 photos (img/jodi, img/people) with -s/-m copies; a new tee gets its entry here.
 const J = "img/jodi/", PP = "img/people/";
 // silent looping films, a slide after the back and front prints (img/films/)
-const FILMS = { haq: 1, shikar: 1 };
+const FILMS = { haq: 1, shikar: 2 };
 const STILLS = {
   ahimsa:     [[J + "K5-ahimsa-arcade", "raw1"]],
   haq:        [[J + "K10-haq-mustard", "raw1"]],

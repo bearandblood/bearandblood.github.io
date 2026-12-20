@@ -1708,3 +1708,7 @@ body:has(.ynav:not(.nav-hidden)) .sh2-bar{top:96px}
 .lost{width:100%}
 .lost .bear{width:100%;max-width:520px;margin-bottom:28px;overflow:hidden}
 @media (min-width:700px){.lost .bear{background:#e7e3da;max-width:560px;padding:24px 0}.lost .bear video{inset:24px 0 auto}}
+
+/* ---------- films on the homepage ---------- */
+.jd-films .jd-tile{aspect-ratio:9/16}
+.jd-films video{display:block;width:100%;height:100%;object-fit:cover}
