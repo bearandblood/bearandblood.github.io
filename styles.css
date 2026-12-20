@@ -1689,3 +1689,22 @@ body:has(.ynav:not(.nav-hidden)) .sh2-bar{top:96px}
 .co-opt{font-style:normal;opacity:.6}
 
 .pd-fit{margin:-2px 0 10px;font-size:12.5px;letter-spacing:.02em;color:rgba(27,26,24,.72)}
+
+/* ---------- the moving bears (bears.js, img/bear/) ---------- */
+.bear{display:block;position:relative;line-height:0;margin:0 auto}
+.bear img,.bear video{display:block;width:100%;height:auto}
+.bear video{position:absolute;inset:0;opacity:0}
+.bear.on video{opacity:1}
+.bear.on img{visibility:hidden}
+.bb-mark .bb-walk{position:absolute;left:-2.8%;top:-2.8%;width:107.8%;height:auto;max-width:none;transition:none}
+.bb-mark.walking img:first-child{visibility:hidden}
+.drawer li.bag-empty{display:block;border:0;padding:clamp(24px,9vh,88px) 0 0;text-align:center}
+.drawer .bag-empty .bear{width:min(280px,80%);margin-bottom:26px}
+.drawer .bag-empty img{width:100%;aspect-ratio:auto;object-fit:fill}
+.bear-road{overflow:hidden}
+.bear-road .bear{width:clamp(170px,22vw,260px)}
+.co-done-page{padding-top:clamp(24px,4vw,56px)}
+.co-done-page .co-done{padding-top:clamp(24px,3vw,40px)}
+.lost{width:100%}
+.lost .bear{width:100%;max-width:520px;margin-bottom:28px;overflow:hidden}
+@media (min-width:700px){.lost .bear{background:#e7e3da;max-width:560px;padding:24px 0}.lost .bear video{inset:24px 0 auto}}

@@ -200,7 +200,8 @@ function drawCart() {
   if (!ul) return;
   ul.innerHTML = cart.length
     ? cart.map((c, i) => `<li><img src="${c.p.flat}" alt=""><span>${c.p.name}${c.what ? " · " + c.what : ""}<br><span class="mono">${c.size === "A3" ? "A3" : c.size === "One size" ? "One size" : "Size " + c.size}</span></span><span class="bag-right"><span class="mono">${rupees(c.price)}</span><button class="bag-x" data-remove="${i}" aria-label="Remove ${c.p.name}">Remove</button></span></li>`).join("")
-    : `<li style="display:block" class="mono">Your bag is empty</li>`;
+    : `<li class="bag-empty"><div class="bear" data-bear="empty-bag"><img src="/img/bear/empty-bag-still.webp?v=1" alt="" width="640" height="344" loading="lazy"></div><span class="mono">Your bag is empty</span></li>`;
+  if (!cart.length && window.bears) bears();
   const s = cartTotals();
   const sum = document.getElementById("cartSummary");
   if (sum) sum.innerHTML = cart.length ? `
