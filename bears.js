@@ -52,12 +52,12 @@
   };
   bears();
 
-  // header: a few steps when the page has loaded, then back to the logo
+  // header: starts walking once the page has loaded, and keeps walking
   const mark = document.querySelector(".bb-mark");
   if (mark && !still) addEventListener("load", () => {
     const walk = new Image();
     walk.alt = ""; walk.className = "bb-walk";
-    walk.onload = () => { mark.append(walk); mark.classList.add("walking"); setTimeout(() => { mark.classList.remove("walking"); walk.remove(); }, CYCLE * 3); };
+    walk.onload = () => { mark.append(walk); mark.classList.add("walking"); };   // he keeps walking, on a loop
     walk.src = DIR + "walk-line-cream.webp?v=1";
   });
 })();
